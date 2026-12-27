@@ -3,7 +3,9 @@ from flask import (
     Flask, render_template, request, redirect,
     url_for, session, flash, jsonify
 )
-import mysql.connector
+import psycopg
+from psycopg.rows import dict_row
+
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from functools import wraps
@@ -84,17 +86,14 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 # ==========================================
-# MYSQL DATABASE CONNECTION
+# POSTGRESQL DATABASE CONNECTION
 # ==========================================
 
 def get_db_connection():
-    return mysql.connector.connect(
-        host=os.getenv("MYSQL_HOST", "localhost"),
-        user=os.getenv("MYSQL_USER", "root"),
-        password=os.getenv("MYSQL_PASSWORD", ""),
-        database=os.getenv("MYSQL_DATABASE", "skillsync_db"),
-        port=int(os.getenv("MYSQL_PORT", "3306")),
-        connection_timeout=10
+    return psycopg.connect(
+        os.getenv("DATABASE_URL"),
+        row_factory=dict_row,
+        connect_timeout=10
     )
 
 
@@ -118,7 +117,7 @@ pending_call_requests = {}
 
 def get_call_partner(exchange_id, student_id):
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute("""
@@ -346,6 +345,7 @@ def admin_required(route_function):
 # GLOBAL NOTIFICATION COUNT
 # ==========================================
 
+
 @app.context_processor
 def inject_notification_count():
     unread_notification_count = 0
@@ -362,21 +362,21 @@ def inject_notification_count():
             # Count unread notifications
             cursor.execute(
                 """
-                SELECT COUNT(*)
+                SELECT COUNT(*) AS unread_count
                 FROM notifications
                 WHERE student_id = %s
-                AND is_read = FALSE
+                AND is_read = 0
                 """,
                 (session['student_id'],)
             )
 
             result = cursor.fetchone()
-            unread_notification_count = result[0] if result else 0
+            unread_notification_count = result["unread_count"] if result else 0
 
             # Count pending incoming exchange requests
             cursor.execute(
                 """
-                SELECT COUNT(*)
+                SELECT COUNT(*) AS pending_count
                 FROM exchanges
                 WHERE receiver_id = %s
                 AND status = 'Pending'
@@ -385,9 +385,9 @@ def inject_notification_count():
             )
 
             result = cursor.fetchone()
-            pending_incoming_count = result[0] if result else 0
+            pending_incoming_count = result["pending_count"] if result else 0
 
-        except mysql.connector.Error as error:
+        except psycopg.Error as error:
             print("Notification Count Error:", error)
 
         finally:
@@ -401,16 +401,17 @@ def inject_notification_count():
         'pending_incoming_count': pending_incoming_count
     }
 
+
 # ==========================================
-# TEST MYSQL CONNECTION
+# TEST POSTGRESQL CONNECTION
 # ==========================================
 
 try:
     db = get_db_connection()
-    print("MySQL Connected Successfully!")
+    print("PostgreSQL Connected Successfully!")
     db.close()
 except Exception as e:
-    print("MySQL Connection Error:", e)
+    print("PostgreSQL Connection Error:", e)
 
 
 # ==========================================
@@ -425,7 +426,7 @@ def admin_login():
 
         db = get_db_connection()
 
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor()
 
         cursor.execute(
             "SELECT * FROM admin_users WHERE email = %s",
@@ -457,7 +458,7 @@ def admin_dashboard():
 
     db = get_db_connection()
 
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     cursor.execute("SELECT COUNT(*) AS total FROM students")
     total_students = cursor.fetchone()["total"]
@@ -555,7 +556,7 @@ def register():
             flash("Registration successful. Please log in.")
             return redirect(url_for('login'))
 
-        except mysql.connector.Error as error:
+        except psycopg.Error as error:
             db.rollback()
             print("Registration Error:", error)
             flash("Registration failed. Email or Student ID may already exist.")
@@ -625,7 +626,7 @@ def security_setup():
 
             return redirect(url_for('login'))
 
-        except mysql.connector.Error as error:
+        except psycopg.Error as error:
             db.rollback()
             print("Security Setup Error:", error)
             flash("Unable to save security details. Please try again.")
@@ -654,7 +655,7 @@ def login():
             return render_template('login.html')
 
         db = get_db_connection()
-        cursor = db.cursor(dictionary=True)
+        cursor = db.cursor()
 
         try:
             cursor.execute(
@@ -686,7 +687,7 @@ def login():
 
             flash("Invalid email or password.")
 
-        except mysql.connector.Error as error:
+        except psycopg.Error as error:
             print("Login Error:", error)
             flash("Unable to log in. Please try again.")
 
@@ -725,7 +726,7 @@ def forgot_password():
 
             try:
                 db = get_db_connection()
-                cursor = db.cursor(dictionary=True)
+                cursor = db.cursor()
 
                 cursor.execute(
                     "SELECT id FROM students WHERE email = %s",
@@ -765,7 +766,7 @@ def forgot_password():
                 flash("Unable to send OTP. Please check your Gmail settings.")
                 return render_template('forgot_password.html')
 
-            except mysql.connector.Error as error:
+            except psycopg.Error as error:
                 print("Send OTP Database Error:", error)
                 flash("Unable to process your request. Please try again.")
                 return render_template('forgot_password.html')
@@ -925,7 +926,7 @@ def reset_password():
             flash("Password reset successfully. Please log in.")
             return redirect(url_for('login'))
 
-        except mysql.connector.Error as error:
+        except psycopg.Error as error:
             if db:
                 db.rollback()
 
@@ -972,7 +973,7 @@ def dashboard():
 def profile():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute(
@@ -1006,7 +1007,7 @@ def profile():
 def skills():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         if request.method == 'POST':
@@ -1098,7 +1099,7 @@ def skills():
             recommendations=recommendations
         )
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Skill Analysis Error:", error)
         flash("Unable to process your skills. Please try again.")
@@ -1120,7 +1121,7 @@ def matching():
     search_skill = request.args.get('skill', '').strip()
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         query = """
@@ -1180,7 +1181,7 @@ def matching():
 def exchange():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         if request.method == 'POST':
@@ -1252,7 +1253,7 @@ def exchange():
 
         return render_template('exchange.html', students=students)
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Exchange Error:", error)
         flash("Unable to process your exchange request. Please try again.")
@@ -1272,7 +1273,7 @@ def exchange():
 def incoming_exchanges():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute(
@@ -1319,7 +1320,7 @@ def respond_exchange(exchange_id, action):
     new_status = 'Accepted' if action == 'accepted' else 'Rejected'
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute(
@@ -1383,7 +1384,7 @@ def respond_exchange(exchange_id, action):
 
         return redirect(url_for('incoming_exchanges'))
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Exchange Response Error:", error)
         flash("Unable to respond to this request. Please try again.")
@@ -1403,7 +1404,7 @@ def respond_exchange(exchange_id, action):
 def chat(exchange_id):
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         # Check whether this student belongs to an accepted exchange
@@ -1480,7 +1481,7 @@ def chat(exchange_id):
 def private_video_call(exchange_id):
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute("""
@@ -1529,7 +1530,7 @@ def private_video_call(exchange_id):
 def get_messages(exchange_id):
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         # Check whether this is an accepted exchange
@@ -1603,7 +1604,7 @@ def send_message(exchange_id):
         )
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         # Verify accepted exchange and student access
@@ -1650,7 +1651,7 @@ def send_message(exchange_id):
             url_for('chat', exchange_id=exchange_id)
         )
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Chat Message Error:", error)
         flash("Unable to send your message.")
@@ -1671,7 +1672,7 @@ def send_message(exchange_id):
 def notifications():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute(
@@ -1714,7 +1715,7 @@ def mark_notification_read(notification_id):
         cursor.execute(
             """
             UPDATE notifications
-            SET is_read = TRUE
+            SET is_read = 1
             WHERE id = %s AND student_id = %s
             """,
             (notification_id, session['student_id'])
@@ -1723,7 +1724,7 @@ def mark_notification_read(notification_id):
         db.commit()
         flash("Notification marked as read.")
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Mark Notification Error:", error)
         flash("Unable to update notification.")
@@ -1761,7 +1762,7 @@ def delete_notification(notification_id):
         db.commit()
         flash("Notification deleted successfully.")
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Delete Notification Error:", error)
         flash("Unable to delete notification.")
@@ -1797,7 +1798,7 @@ def mark_all_notifications_read():
         db.commit()
         flash("All notifications marked as read.")
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Mark All Notifications Error:", error)
         flash("Unable to update notifications.")
@@ -1832,7 +1833,7 @@ def delete_all_notifications():
         db.commit()
         flash("All notifications deleted successfully.")
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         db.rollback()
         print("Delete All Notifications Error:", error)
         flash("Unable to delete notifications.")
@@ -1853,7 +1854,7 @@ def delete_all_notifications():
 def check_notifications():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute(
@@ -1861,7 +1862,7 @@ def check_notifications():
             SELECT id, message
             FROM notifications
             WHERE student_id = %s
-            AND is_read = FALSE
+            AND is_read = 0
             ORDER BY created_at ASC
             """,
             (session['student_id'],)
@@ -1885,7 +1886,7 @@ def check_notifications():
 def resources():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         if request.method == 'POST':
@@ -1967,7 +1968,7 @@ def resources():
 def progress():
 
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         if request.method == 'POST':
@@ -1987,8 +1988,9 @@ def progress():
                     INSERT INTO skill_progress
                     (student_id, skill_name, status)
                     VALUES (%s, %s, %s)
-                    ON DUPLICATE KEY UPDATE
-                    status = VALUES(status),
+                    ON CONFLICT (student_id, skill_name)
+                    DO UPDATE SET
+                    status = EXCLUDED.status,
                     updated_at = CURRENT_TIMESTAMP
                     """,
                     (session['student_id'], skill_name, status)
@@ -2036,7 +2038,7 @@ def progress():
             progress_percent=progress_percent
         )
 
-    except mysql.connector.Error as error:
+    except psycopg.Error as error:
         print("Progress Error:", error)
         flash("Unable to load your progress. Please try again.")
         return redirect(url_for('dashboard'))
@@ -2054,7 +2056,7 @@ def progress():
 @login_required
 def my_exchanges():
     db = get_db_connection()
-    cursor = db.cursor(dictionary=True)
+    cursor = db.cursor()
 
     try:
         cursor.execute("""

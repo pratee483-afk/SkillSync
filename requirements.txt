@@ -1,7 +1,7 @@
 Flask
 Flask-SocketIO
-mysql-connector-python
 python-dotenv
 Werkzeug
 simple-websocket
 gunicorn
+psycopg[binary]
