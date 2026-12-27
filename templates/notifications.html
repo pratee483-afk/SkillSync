@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - SkillSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f3ff;
+            color: #25264b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #171b46;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+        text-align: center;
+        color: #a5b4fc;
+        font-size: 27px;
+        font-weight: bold;
+        padding: 0 12px;
+        margin-bottom: 8px;
+        }
+
+        .tagline {
+        text-align: center;
+        font-size: 12px;
+        color: #c7c9e9;
+        margin-bottom: 40px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce0ff;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #5145bd;
+            color: white;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ef4444;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 50px;
+            margin-left: 8px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 40px;
+            min-width: 0;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #777b98;
+            font-size: 15px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .read-all {
+            background: #6258d5;
+            color: white;
+        }
+
+        .delete-all {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .notification-list {
+            max-width: 1000px;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 13px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(30, 35, 90, 0.06);
+            border-left: 5px solid #c4c4d8;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .notification-card.unread {
+            background: #f0efff;
+            border-left-color: #6258d5;
+        }
+
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 50%;
+            background: #eeecff;
+            color: #6258d5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-content p {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .notification-content small {
+            display: block;
+            margin-top: 7px;
+            color: #8588a0;
+            font-size: 12px;
+        }
+
+        .new-label {
+            color: #6258d5;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-actions form {
+            margin: 0;
+        }
+
+        .small-btn {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .mark-btn {
+            background: #e8e7ff;
+            color: #5145bd;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px 25px;
+            text-align: center;
+            border-radius: 14px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(30, 35, 90, 0.06);
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .empty h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .empty p {
+            color: #777b98;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            background: #6258d5;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 35px;
+            color: #777b98;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .notification-card {
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+
+            .card-actions {
+                width: 100%;
+                padding-left: 60px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+         <div class="logo">🎓 SkillSync</div>
+    <div class="tagline">
+        Learn • Exchange • Grow
+    </div>
+
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+        <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+        <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+        <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+        <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+       <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+        <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+        <a href="{{ url_for('progress') }}">📈 My Progress</a>
+        <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        <a href="{{ url_for('logout') }}">⇥ Logout</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <h1>Notifications 🔔</h1>
+            <p>Stay updated about your skill exchange requests and activities.</p>
+        </div>
+
+        {% if notifications %}
+
+            <div class="top-actions">
+
+                <form method="POST"
+                      action="{{ url_for('mark_all_notifications_read') }}">
+                    <button type="submit" class="action-btn read-all">
+                        ✓ Mark All as Read
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('delete_all_notifications') }}"
+                      onsubmit="return confirm('Delete all notifications?');">
+                    <button type="submit" class="action-btn delete-all">
+                        🗑 Delete All
+                    </button>
+                </form>
+
+            </div>
+
+            <div class="notification-list">
+
+                {% for notification in notifications %}
+
+                    <div class="notification-card
+                        {% if not notification.is_read %}unread{% endif %}">
+
+                        <div class="notification-icon">
+                            &#128276;
+                        </div>
+
+                        <div class="notification-content">
+
+                            <p>{{ notification.message }}</p>
+
+                            <small>
+                                {{ notification.created_at }}
+                            </small>
+
+                            {% if not notification.is_read %}
+                                <span class="new-label">● NEW</span>
+                            {% else %}
+                                <span class="new-label">✓ READ</span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="card-actions">
+
+                            {% if not notification.is_read %}
+                                <form method="POST"
+                                      action="{{ url_for('mark_notification_read',
+                                      notification_id=notification.id) }}">
+                                    <button type="submit" class="small-btn mark-btn">
+                                        Mark Read
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_notification',
+                                  notification_id=notification.id) }}"
+                                  onsubmit="return confirm('Delete this notification?');">
+                                <button type="submit" class="small-btn delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+
+                <div class="empty-icon">&#128276;</div>
+
+                <h2>No Notifications Yet!</h2>
+
+                <p>
+                    You will see updates here when someone responds
+                    to your skill exchange request.
+                </p>
+
+                <a href="{{ url_for('my_exchanges') }}" class="btn">
+                    View My Exchanges
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div class="footer">
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

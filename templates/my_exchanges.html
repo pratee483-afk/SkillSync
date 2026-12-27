@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Exchanges - SkillSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #25264b;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #171b46;
+            padding: 28px 18px;
+            overflow-y: auto;
+        }
+
+        .logo {
+        text-align: center;
+        color: #a5b4fc;
+        font-size: 27px;
+        font-weight: bold;
+        padding: 0 12px;
+        margin-bottom: 8px;
+        }
+
+        .tagline {
+        text-align: center;
+        font-size: 12px;
+        color: #c7c9e9;
+        margin-bottom: 40px;
+        }
+    
+        .sidebar a {
+            display: block;
+            color: #e0e3ff;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #34396f;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 38px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 29px;
+            color: #20234f;
+        }
+
+        .topbar p {
+            color: #777;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .create-btn {
+            display: inline-block;
+            background: #6258d5;
+            color: white;
+            padding: 12px 19px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .create-btn:hover {
+            background: #5145bd;
+        }
+
+        .exchange-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(35, 35, 90, 0.06);
+            border: 1px solid #ededfa;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eeeeF7;
+        }
+
+        .card-header h3 {
+            color: #292653;
+            font-size: 18px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff0d5;
+            color: #946000;
+        }
+
+        .accepted {
+            background: #d9f5e5;
+            color: #187443;
+        }
+
+        .rejected {
+            background: #ffe0e0;
+            color: #b42323;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .detail {
+            background: #f8f8ff;
+            padding: 14px;
+            border-radius: 9px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #514b88;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail span {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            background: white;
+            padding: 55px 25px;
+            border-radius: 13px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(35, 35, 90, 0.06);
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty h2 {
+            color: #292653;
+            margin-bottom: 12px;
+        }
+
+        .empty p {
+            color: #777;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .empty .create-btn {
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 35px;
+            padding: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                padding: 30px 22px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+                padding: 10px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 16px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">🎓 SkillSync</div>
+    <div class="tagline">
+        Learn • Exchange • Grow
+    </div>
+
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+        <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+        <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+        <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+        <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+        <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('my_exchanges') }}" class="active">🔁 My Exchanges</a>
+        <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+        <a href="{{ url_for('progress') }}">📈 My Progress</a>
+        <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        <a href="{{ url_for('logout') }}">⇥ Logout</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>My Exchange Requests</h1>
+                <p>Track your submitted skill exchange requests and their status.</p>
+            </div>
+
+            <a href="{{ url_for('exchange') }}" class="create-btn">
+                + Create New Request
+            </a>
+        </div>
+
+        {% if exchanges %}
+
+            {% for exchange in exchanges %}
+
+                <div class="exchange-card">
+
+                    <div class="card-header">
+
+                        <h3>Exchange Request #{{ exchange.id }}</h3>
+
+                        {% if exchange.status == 'Accepted' %}
+    <div>
+        <span class="status accepted">Accepted</span>
+
+        <a href="{{ url_for('chat', exchange_id=exchange.id) }}"
+           class="create-btn"
+           style="margin-left: 10px;">
+            💬 Open Chat
+        </a>
+    </div>
+
+{% elif exchange.status == 'Rejected' %}
+    <span class="status rejected">Rejected</span>
+
+{% else %}
+    <span class="status pending">Pending</span>
+{% endif %}
+                    </div>
+
+                    <div class="details-grid">
+
+                        <div class="detail">
+                            <strong>Sent To</strong>
+                            <span>{{ exchange.receiver_name or 'Not assigned' }}</span>
+                        </div>
+
+                        <div class="detail">
+                            <strong>Skill You Can Teach</strong>
+                            <span>{{ exchange.offered_skill }}</span>
+                        </div>
+
+                        <div class="detail">
+                            <strong>Skill You Want to Learn</strong>
+                            <span>{{ exchange.wanted_skill }}</span>
+                        </div>
+
+                        <div class="detail">
+                            <strong>Learning Method</strong>
+                            <span>{{ exchange.learning_method }}</span>
+                        </div>
+
+                        <div class="detail">
+                            <strong>Additional Details</strong>
+                            <span>{{ exchange.description or 'No additional details' }}</span>
+                        </div>
+
+                        <div class="detail">
+                            <strong>Submitted On</strong>
+                            <span>{{ exchange.created_at }}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+
+                <div class="empty-icon">📩</div>
+
+                <h2>No Exchange Requests Yet</h2>
+
+                <p>You haven't submitted any skill exchange requests.</p>
+
+                <a href="{{ url_for('exchange') }}" class="create-btn">
+                    Create Exchange Request
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div class="footer">
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </div>
+
+    </main>
+
+</body>
+</html>

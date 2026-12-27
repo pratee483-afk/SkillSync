@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Skill Analysis</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #171b46;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #171b46;
+            color: white;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: #a5b4fc;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 12px;
+            color: #c7c9e9;
+            margin-bottom: 45px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar nav a {
+            color: #d9dcff;
+            text-decoration: none;
+            padding: 14px 13px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: #6258d5;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #42488c;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Main area */
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 22px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .topbar h3 {
+            color: #292c65;
+        }
+
+        .student-name {
+            color: #5146b8;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            color: #24265c;
+        }
+
+        .page-heading p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            background: #e6f8ed;
+            color: #176b3a;
+            border-radius: 9px;
+        }
+
+        /* Two-column design */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 0.85fr) minmax(350px, 1.3fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(32, 35, 90, 0.07);
+            overflow: hidden;
+        }
+
+        .card-heading {
+            padding: 23px;
+            background: linear-gradient(120deg, #202354, #6258d5);
+            color: white;
+        }
+
+        .card-heading h2 {
+            font-size: 21px;
+            margin-bottom: 9px;
+            color: white !important;
+        }
+
+        .card-heading p {
+            color: #e0e1ff;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .form-body {
+            padding: 23px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 17px 0 9px;
+        }
+
+        label:first-child {
+            margin-top: 0;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cdd2ed;
+            border-radius: 9px;
+            font-size: 15px;
+            color: #171b46;
+            background: white;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #6557d5;
+            box-shadow: 0 0 0 3px rgba(101,87,213,0.10);
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 24px;
+            background: #5145bd;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #39318f;
+        }
+
+        .note {
+            color: #85859b;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Result section */
+        .success {
+            padding: 18px;
+            background: #e5f8ef;
+            color: #155c35;
+            border: 1px solid #a9e5c6;
+            border-radius: 12px;
+            margin-bottom: 17px;
+        }
+
+        .result-heading {
+            padding: 23px;
+            background: linear-gradient(120deg, #202354, #6258d5);
+            color: white;
+            font-size: 21px;
+        }
+
+        .result-body {
+            padding: 22px;
+        }
+
+        .result-top {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .level-box {
+            text-align: center;
+            padding: 22px 10px;
+            border-right: 1px solid #e1e2f1;
+        }
+
+        .level-circle {
+            width: 150px;
+            height: 150px;
+            border: 9px solid #7770e5;
+            border-left-color: #d9d6ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            font-size: 19px;
+            font-weight: bold;
+            color: #25265b;
+            text-align: center;
+        }
+
+        .level-caption {
+            margin-top: 14px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .skill-group {
+            margin-bottom: 20px;
+        }
+
+        .skill-group h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #29265f;
+            padding: 8px 13px;
+            margin: 3px;
+            border-radius: 22px;
+            font-size: 14px;
+        }
+
+        .recommendations {
+            background: #eeedff;
+            padding: 19px;
+            border-radius: 12px;
+            margin-top: 22px;
+        }
+
+        .recommendations h3 {
+            margin-bottom: 14px;
+        }
+
+        .recommendations ol {
+            padding-left: 22px;
+            line-height: 1.9;
+        }
+
+        .keep-learning {
+            margin-top: 20px;
+            padding: 22px;
+            background: linear-gradient(120deg, #202354, #6258d5);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .keep-learning h3 {
+            color: #ffdc72;
+            margin-bottom: 8px;
+        }
+
+        .empty-result {
+            padding: 45px 20px;
+            text-align: center;
+            color: #777;
+        }
+
+        .empty-result h3 {
+            color: #292c65;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 950px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .tagline {
+                margin-bottom: 18px;
+            }
+
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar nav a {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .logout {
+                margin-top: 18px;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .topbar {
+                padding: 17px;
+            }
+
+            .result-top {
+                grid-template-columns: 1fr;
+            }
+
+            .level-box {
+                border-right: none;
+                border-bottom: 1px solid #e1e2f1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">🎓 SkillSync</div>
+        <div class="tagline">Learn • Exchange • Grow</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+            <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+            <a href="{{ url_for('skills') }}" class="active">📊 Skill Analysis</a>
+            <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+            <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+           <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+            <a href="{{ url_for('progress') }}">📈 My Progress</a>
+            <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">⇥ Logout</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <h3>Skill Analysis Dashboard</h3>
+            <div class="student-name">
+                Welcome, {{ session.get('student_name', 'Student') }}
+            </div>
+        </div>
+
+        <div class="content">
+
+            <div class="page-heading">
+                <h1>Skill Analysis</h1>
+                <p>Discover your strengths and identify skills you want to improve.</p>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="dashboard-grid">
+
+                <!-- Skill input form -->
+                <section class="card">
+
+                    <div class="card-heading">
+                        <h2>📊 Enter Your Skills</h2>
+                        <p>Share your current skills and tell us what you want to learn.</p>
+                    </div>
+
+                    <div class="form-body">
+
+                        <form method="POST" action="{{ url_for('skills') }}">
+
+                            <label for="technical">💻 Technical Skills</label>
+                            <input
+                                type="text"
+                                id="technical"
+                                name="technical"
+                                placeholder="Example: Python, Java"
+                                value="{{ analysis.technical_skills if analysis else '' }}"
+                            >
+
+                            <label for="soft">👥 Soft Skills</label>
+                            <input
+                                type="text"
+                                id="soft"
+                                name="soft"
+                                placeholder="Example: Communication"
+                                value="{{ analysis.soft_skills if analysis else '' }}"
+                            >
+
+                            <label for="level">⭐ Your Current Skill Level</label>
+                            <select id="level" name="level" required>
+                                <option value="">Select your level</option>
+                                <option value="Beginner"
+                                    {% if analysis and analysis.current_level == 'Beginner' %}selected{% endif %}>
+                                    Beginner
+                                </option>
+                                <option value="Intermediate"
+                                    {% if analysis and analysis.current_level == 'Intermediate' %}selected{% endif %}>
+                                    Intermediate
+                                </option>
+                                <option value="Advanced"
+                                    {% if analysis and analysis.current_level == 'Advanced' %}selected{% endif %}>
+                                    Advanced
+                                </option>
+                            </select>
+
+                            <label for="interest">💡 Skills You Want to Learn</label>
+                            <textarea
+                                id="interest"
+                                name="interest"
+                                placeholder="Example: AI, React JS"
+                            >{{ analysis.learning_interests if analysis else '' }}</textarea>
+
+                            <button type="submit">🔍 Analyze My Skills</button>
+
+                        </form>
+
+                        <p class="note">
+                            Your submitted skills will be saved in your SkillSync account.
+                        </p>
+
+                    </div>
+                </section>
+
+                <!-- Analysis result -->
+                <section class="card">
+
+                    {% if analysis %}
+
+                        <div class="success">
+                            ✓ <strong>Skill Analysis Completed!</strong><br>
+                            Here is your latest saved skill analysis.
+                        </div>
+
+                        <div class="result-heading">
+                            🏆 Your Skill Analysis Result
+                        </div>
+
+                        <div class="result-body">
+
+                            <div class="result-top">
+
+                                <div class="level-box">
+                                    <div class="level-circle">
+                                        {{ analysis.current_level }}
+                                    </div>
+                                    <p class="level-caption">Your current skill level</p>
+                                </div>
+
+                                <div>
+
+                                    <div class="skill-group">
+                                        <h3>💻 Technical Skills</h3>
+                                        {% if analysis.technical_skills %}
+                                            {% for skill in analysis.technical_skills.split(',') %}
+                                                {% if skill.strip() %}
+                                                    <span class="tag">{{ skill.strip() }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="tag">Not provided</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="skill-group">
+                                        <h3>👥 Soft Skills</h3>
+                                        {% if analysis.soft_skills %}
+                                            {% for skill in analysis.soft_skills.split(',') %}
+                                                {% if skill.strip() %}
+                                                    <span class="tag">{{ skill.strip() }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="tag">Not provided</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="skill-group">
+                                        <h3>💡 Skills You Want to Learn</h3>
+                                        {% if analysis.learning_interests %}
+                                            {% for skill in analysis.learning_interests.split(',') %}
+                                                {% if skill.strip() %}
+                                                    <span class="tag">{{ skill.strip() }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="tag">Not provided</span>
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="recommendations">
+                                <h3>⭐ Your Learning Recommendations</h3>
+
+                                <ol>
+                                    {% for recommendation in recommendations %}
+                                        <li>{{ recommendation }}</li>
+                                    {% endfor %}
+                                </ol>
+                            </div>
+
+                            <div class="keep-learning">
+                                <h3>🚀 Keep Learning!</h3>
+                                <p>You're on the right path to achieve your learning goals.</p>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="result-heading">
+                            🏆 Your Skill Analysis Result
+                        </div>
+
+                        <div class="empty-result">
+                            <h3>📊 Your results will appear here</h3>
+                            <p>Enter your skills and click Analyze My Skills to view your analysis.</p>
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

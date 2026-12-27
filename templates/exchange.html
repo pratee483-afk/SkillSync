@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Skill Exchange</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #171b46;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #171b46;
+            color: white;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 12px;
+            color: #c7c9e9;
+            margin-bottom: 40px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar nav a {
+            color: #d9dcff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: #6258d5;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid #42488c;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #6258d5;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .topbar h3 {
+            color: #292c65;
+        }
+
+        .student-name {
+            color: #5146b8;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        /* Welcome banner */
+        .welcome {
+            background: linear-gradient(120deg, #202354, #6258d5);
+            padding: 32px;
+            border-radius: 17px;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #e0e1ff;
+            line-height: 1.7;
+        }
+
+        /* Form card */
+        .exchange-box {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.06);
+        }
+
+        .exchange-box h2 {
+            color: #29265f;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .form-description {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            background: #eee9ff;
+            color: #48328c;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: bold;
+            color: #29265f;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d4d5e8;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            background: white;
+            color: #333;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #6258d5;
+            box-shadow: 0 0 0 3px rgba(98,88,213,0.1);
+        }
+
+        input[readonly] {
+            background: #f3f2ff;
+            color: #5145bd;
+            font-weight: bold;
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            background: #5145bd;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #39318f;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f1ff;
+            border-radius: 9px;
+            color: #6558a6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Bottom information */
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 25px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(32,35,90,0.04);
+        }
+
+        .info-card .icon {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3 {
+            font-size: 15px;
+            color: #29265f;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        footer {
+            margin-top: 30px;
+            padding: 20px;
+            text-align: center;
+            background: #171b46;
+            color: #d9dcff;
+            font-size: 13px;
+        }
+
+        @media(max-width: 900px) {
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .tagline {
+                margin-bottom: 20px;
+            }
+
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar nav a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .logout {
+                margin-top: 18px;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .topbar {
+                padding: 17px;
+                flex-wrap: wrap;
+            }
+
+            .welcome {
+                padding: 23px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .exchange-box {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">🎓 SkillSync</div>
+        <div class="tagline">Learn • Exchange • Grow</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+            <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+            <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+            <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+            <a href="{{ url_for('exchange') }}" class="active">🔄 Skill Exchange</a>
+            <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+            <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+            <a href="{{ url_for('progress') }}">📈 My Progress</a>
+            <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">⇥ Logout</a>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="topbar">
+            <h3>Skill Exchange</h3>
+
+            <div class="student-name">
+                Welcome, {{ session.get('student_name', 'Student') }}
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- Welcome -->
+            <section class="welcome">
+                <h1>Exchange Skills, Share Knowledge 🤝</h1>
+
+                <p>
+                    Teach what you know and learn what you don't.
+                    Connect with fellow students and grow together
+                    through collaborative learning.
+                </p>
+            </section>
+
+            <!-- Exchange form -->
+            <section class="exchange-box">
+
+                <h2>✦ Create a Skill Exchange Request</h2>
+
+                <p class="form-description">
+                    Fill in the details below to send a learning
+                    request to another student.
+                </p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('exchange') }}">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Your Name</label>
+
+                            <input
+                                type="text"
+                                value="{{ session.get('student_name', '') }}"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Select Student</label>
+
+                            <select name="receiver_id" required>
+                                <option value="">Choose a student</option>
+
+                                {% for student in students %}
+                                    <option value="{{ student.id }}">
+                                        {{ student.name }} ({{ student.student_id }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Skill You Can Teach</label>
+
+                            <input
+                                type="text"
+                                name="teachSkill"
+                                placeholder="Example: Python, Java, HTML"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Skill You Want to Learn</label>
+
+                            <input
+                                type="text"
+                                name="learnSkill"
+                                placeholder="Example: Machine Learning, UI Design"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Preferred Learning Mode</label>
+
+                            <select name="learningMode" required>
+                                <option value="">Select learning mode</option>
+                                <option value="Online">Online</option>
+                                <option value="Offline">Offline</option>
+                                <option value="Both">Both</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Additional Details</label>
+
+                            <textarea
+                                name="details"
+                                placeholder="Describe your learning goals..."
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        Submit Exchange Request →
+                    </button>
+
+                </form>
+
+                <div class="note">
+                    💡 Your exchange request will be sent to the selected
+                    student. You can check its status under My Exchanges.
+                </div>
+
+            </section>
+
+            <!-- Information cards -->
+            <section class="info-section">
+
+                <div class="info-card">
+                    <div class="icon">📚</div>
+                    <h3>Share Your Skills</h3>
+                    <p>
+                        Help another student learn something
+                        you already know.
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <div class="icon">🌱</div>
+                    <h3>Learn Something New</h3>
+                    <p>
+                        Discover new technologies and improve
+                        your knowledge.
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <div class="icon">🤝</div>
+                    <h3>Grow Together</h3>
+                    <p>
+                        Build connections and learn through
+                        student collaboration.
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer>
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

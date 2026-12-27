@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - SkillSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #25264b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #171b46;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+        text-align: center;
+        color: #a5b4fc;
+        font-size: 27px;
+        font-weight: bold;
+        padding: 0 12px;
+        margin-bottom: 8px;
+        }
+
+        .tagline {
+        text-align: center;
+        font-size: 12px;
+        color: #c7c9e9;
+        margin-bottom: 40px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dce0ff;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #5145bd;
+            color: white;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            padding: 40px;
+            min-width: 0;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: #8588a0;
+            font-size: 14px;
+        }
+
+        .profile-wrapper {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        /* Profile Banner */
+        .profile-banner {
+            background: linear-gradient(120deg, #171b46, #5145bd, #8175e8);
+            border-radius: 18px;
+            padding: 38px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            box-shadow: 0 8px 25px rgba(81, 69, 189, 0.18);
+        }
+
+        .profile-banner::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 35px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: -65px;
+            top: -100px;
+        }
+
+        .avatar {
+            width: 115px;
+            height: 115px;
+            min-width: 115px;
+            background: rgba(255,255,255,0.18);
+            border: 4px solid rgba(255,255,255,0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-intro {
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-intro .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .profile-intro h2 {
+            font-size: 28px;
+            margin-bottom: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-intro p {
+            color: #e2e2ff;
+            font-size: 14px;
+        }
+
+        /* Information Section */
+        .section-heading {
+            margin: 35px 0 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: #8588a0;
+            font-size: 13px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            border: 1px solid #ededfa;
+            box-shadow: 0 4px 15px rgba(30, 35, 90, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: 0.3s;
+            min-width: 0;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(30, 35, 90, 0.08);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            border-radius: 13px;
+            background: #eeecff;
+            color: #6258d5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .info-text {
+            min-width: 0;
+        }
+
+        .info-text small {
+            display: block;
+            color: #9295aa;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .info-text strong {
+            display: block;
+            color: #30315c;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Profile Note */
+        .profile-note {
+            margin-top: 25px;
+            background: #eeecff;
+            border: 1px solid #dedaff;
+            padding: 20px;
+            border-radius: 13px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .profile-note .note-icon {
+            font-size: 25px;
+        }
+
+        .profile-note h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #403b91;
+        }
+
+        .profile-note p {
+            color: #6f6b9b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Button */
+        .back-btn {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 13px 24px;
+            background: #6258d5;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #5145bd;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #9295aa;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .profile-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 20px;
+            }
+
+            .profile-intro h2 {
+                font-size: 23px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">🎓 SkillSync</div>
+    <div class="tagline">
+        Learn • Exchange • Grow
+    </div>
+
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+        <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+        <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+        <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+        <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+         <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+        <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+        <a href="{{ url_for('progress') }}">↗ My Progress</a>
+        <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('profile') }}" class="active">👤 My Profile</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="page-heading">
+            <h1>My Profile</h1>
+            <p>Welcome to your personal SkillSync profile.</p>
+        </div>
+
+        <div class="profile-wrapper">
+
+            <!-- Profile Banner -->
+            <div class="profile-banner">
+
+                <div class="avatar">
+                    &#128100;
+                </div>
+
+                <div class="profile-intro">
+
+                    <span class="tag">✦ SKILLSYNC MEMBER</span>
+
+                    <h2>{{ student.name }}</h2>
+
+                    <p>Your learning journey starts here.</p>
+
+                </div>
+
+            </div>
+
+            <!-- Personal Information -->
+            <div class="section-heading">
+
+                <h2>Personal Information</h2>
+
+                <p>Your registered account details</p>
+
+            </div>
+
+            <div class="info-grid">
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        &#128100;
+                    </div>
+
+                    <div class="info-text">
+
+                        <small>FULL NAME</small>
+
+                        <strong>{{ student.name }}</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        &#9993;
+                    </div>
+
+                    <div class="info-text">
+
+                        <small>EMAIL ADDRESS</small>
+
+                        <strong>{{ student.email }}</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        &#127891;
+                    </div>
+
+                    <div class="info-text">
+
+                        <small>STUDENT ID</small>
+
+                        <strong>{{ student.student_id }}</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="info-card">
+
+                    <div class="info-icon">
+                        &#128218;
+                    </div>
+
+                    <div class="info-text">
+
+                        <small>PLATFORM</small>
+
+                        <strong>SkillSync</strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Note -->
+            <div class="profile-note">
+
+                <div class="note-icon">
+                    &#128161;
+                </div>
+
+                <div>
+                    <h3>Your Learning Space</h3>
+
+                    <p>
+                        Explore skills, connect with other students,
+                        exchange knowledge and continue improving
+                        your learning journey with SkillSync.
+                    </p>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('dashboard') }}" class="back-btn">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+        <div class="footer">
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

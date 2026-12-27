@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Video Call</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #10132d;
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h2 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #c5c8e8;
+            margin-bottom: 25px;
+        }
+
+        .videos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .video-box {
+            background: #25294b;
+            border: 1px solid #454b78;
+            border-radius: 15px;
+            min-height: 260px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #171a32;
+        }
+
+        .video-label {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: #171a32;
+            padding: 8px 12px;
+            border-radius: 7px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .back-link {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        button {
+            background: #5148c8;
+        }
+
+        #leaveCall {
+            background: #d94355;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: #343958;
+            margin-top: 25px;
+        }
+
+        #callStatus {
+            margin-top: 18px;
+            color: #c5c8e8;
+            text-align: center;
+        }
+
+        @media(max-width: 650px) {
+            .videos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>SkillSync Private Video Call</h2>
+    <p class="subtitle">Exchange #{{ exchange.id }} — Conversation with {{ other_student }}</p>
+
+    <div class="videos">
+        <div class="video-box">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <span class="video-label">You</span>
+        </div>
+
+        <div class="video-box">
+            <video id="remoteVideo" autoplay playsinline></video>
+            <span class="video-label">{{ other_student }}</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="cameraButton">Turn Camera On</button>
+        <button id="micButton">Turn Microphone On</button>
+        <button id="leaveCall">Leave Call</button>
+    </div>
+
+    <p id="callStatus">Camera and microphone are off. Calling connection is not set up yet.</p>
+
+    <a class="back-link" href="{{ url_for('chat', exchange_id=exchange.id) }}">
+        Back to Private Chat
+    </a>
+
+</div>
+
+<script>
+
+let localStream = null;
+let peerConnection = null;
+let pendingCandidates = [];
+let remoteDescriptionSet = false;
+let cameraOn = true;
+let micOn = true;
+let callAccepted = false;
+
+const exchangeId = Number("{{ exchange.id }}");
+
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+const cameraButton = document.getElementById("cameraButton");
+const micButton = document.getElementById("micButton");
+const leaveButton = document.getElementById("leaveCall");
+const callStatus = document.getElementById("callStatus");
+
+const socket = io();
+
+const configuration = {
+    iceServers: [
+        { urls: "stun:stun.l.google.com:19302" }
+    ]
+};
+
+// START CALL BUTTON
+const startButton = document.createElement("button");
+startButton.textContent = "Start Call";
+leaveButton.parentElement.insertBefore(startButton, leaveButton);
+
+// INCOMING CALL POPUP
+const callModal = document.createElement("div");
+callModal.style.cssText = `
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.8);
+    z-index:9999;
+    justify-content:center;
+    align-items:center;
+`;
+
+callModal.innerHTML = `
+    <div style="
+        background:#25294b;
+        padding:30px;
+        border-radius:15px;
+        text-align:center;
+        width:90%;
+        max-width:350px;
+        border:1px solid #656b9b;
+    ">
+        <h2 style="margin-bottom:15px;">Incoming Video Call</h2>
+        <p id="callerName" style="margin-bottom:25px;color:#c5c8e8;"></p>
+        <button id="acceptIncoming" style="background:#16834a;margin:5px;">
+            Accept
+        </button>
+        <button id="declineIncoming" style="background:#d94355;margin:5px;">
+            Decline
+        </button>
+    </div>
+`;
+
+document.body.appendChild(callModal);
+
+const acceptIncomingButton = document.getElementById("acceptIncoming");
+const declineIncomingButton = document.getElementById("declineIncoming");
+
+let incomingExchangeId = null;
+
+function updateStatus(message) {
+    callStatus.textContent = message;
+}
+
+// SOCKET CONNECTION
+socket.on("connect", () => {
+    console.log("SkillSync connected:", socket.id);
+    updateStatus("Connected to SkillSync. Select Start Call.");
+});
+
+socket.on("connect_error", error => {
+    console.error("Socket connection error:", error);
+    updateStatus("Could not connect to the call server.");
+});
+
+// CAMERA AND MICROPHONE
+async function startMedia() {
+    if (localStream) return true;
+
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        });
+
+        localVideo.srcObject = localStream;
+
+        cameraOn = true;
+        micOn = true;
+
+        cameraButton.textContent = "Turn Camera Off";
+        micButton.textContent = "Turn Microphone Off";
+
+        return true;
+
+    } catch (error) {
+        console.error(error);
+        updateStatus("Allow camera and microphone permissions in your browser.");
+        return false;
+    }
+}
+
+// CREATE WEBRTC CONNECTION
+function createPeerConnection() {
+    if (peerConnection) return;
+
+    peerConnection = new RTCPeerConnection(configuration);
+
+    localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+    });
+
+    peerConnection.ontrack = event => {
+        if (event.streams && event.streams[0]) {
+            remoteVideo.srcObject = event.streams[0];
+            updateStatus("Video call connected!");
+        }
+    };
+
+    peerConnection.onicecandidate = event => {
+        if (event.candidate) {
+            socket.emit("call_ice_candidate", {
+                exchange_id: exchangeId,
+                candidate: event.candidate.toJSON()
+            });
+        }
+    };
+
+    peerConnection.onconnectionstatechange = () => {
+        if (!peerConnection) return;
+
+        const state = peerConnection.connectionState;
+
+        if (state === "connected") {
+            updateStatus("Video and audio connected successfully.");
+        } else if (state === "disconnected") {
+            updateStatus("The other student's connection was interrupted.");
+        } else if (state === "failed") {
+            updateStatus("Connection failed. Please try again.");
+        }
+    };
+}
+
+// ADD ICE CANDIDATES THAT ARRIVED EARLY
+async function processPendingCandidates() {
+    if (!peerConnection || !remoteDescriptionSet) return;
+
+    for (const candidate of pendingCandidates) {
+        try {
+            await peerConnection.addIceCandidate(
+                new RTCIceCandidate(candidate)
+            );
+        } catch (error) {
+            console.error("ICE candidate error:", error);
+        }
+    }
+
+    pendingCandidates = [];
+}
+
+// STUDENT A: START CALL
+startButton.addEventListener("click", async () => {
+    if (!socket.connected) {
+        updateStatus("Waiting for call server connection...");
+        return;
+    }
+
+    const ready = await startMedia();
+    if (!ready) return;
+
+    createPeerConnection();
+
+    startButton.disabled = true;
+    startButton.textContent = "Calling...";
+
+    socket.emit("call_request", {
+        exchange_id: exchangeId
+    });
+
+    updateStatus("Calling the other student. Waiting for acceptance...");
+});
+
+// SERVER CONFIRMS CALL REQUEST
+socket.on("call_request_sent", data => {
+    updateStatus(data.message || "Call request sent.");
+});
+
+// STUDENT B: RECEIVES INCOMING CALL
+socket.on("incoming_call", data => {
+    incomingExchangeId = Number(data.exchange_id);
+
+    if (incomingExchangeId !== exchangeId) return;
+
+    document.getElementById("callerName").textContent =
+        (data.caller_name || "A student") + " is calling you.";
+
+    callModal.style.display = "flex";
+});
+
+// STUDENT B: ACCEPT CALL
+acceptIncomingButton.addEventListener("click", async () => {
+    if (incomingExchangeId !== exchangeId) return;
+
+    const ready = await startMedia();
+    if (!ready) return;
+
+    createPeerConnection();
+
+    callModal.style.display = "none";
+
+    socket.emit("accept_call", {
+        exchange_id: exchangeId
+    });
+
+    updateStatus("You accepted the call. Connecting...");
+});
+
+// STUDENT B: DECLINE CALL
+declineIncomingButton.addEventListener("click", () => {
+    socket.emit("decline_call", {
+        exchange_id: exchangeId
+    });
+
+    callModal.style.display = "none";
+    incomingExchangeId = null;
+
+    updateStatus("You declined the incoming call.");
+});
+
+// STUDENT A: RECEIVES ACCEPTANCE
+socket.on("call_accepted", async data => {
+    if (Number(data.exchange_id) !== exchangeId) return;
+
+    callAccepted = true;
+
+    updateStatus("Call accepted! Connecting video...");
+
+    try {
+        if (!peerConnection) {
+            createPeerConnection();
+        }
+
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+
+        socket.emit("call_offer", {
+            exchange_id: exchangeId,
+            offer: peerConnection.localDescription
+        });
+
+    } catch (error) {
+        console.error(error);
+        updateStatus("Could not create video call.");
+    }
+});
+
+// STUDENT B: RECEIVES OFFER
+socket.on("call_offer", async data => {
+    if (Number(data.exchange_id) !== exchangeId) return;
+    if (!peerConnection) return;
+
+    try {
+        await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(data.offer)
+        );
+
+        remoteDescriptionSet = true;
+        await processPendingCandidates();
+
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+
+        socket.emit("call_answer", {
+            exchange_id: exchangeId,
+            answer: peerConnection.localDescription
+        });
+
+        updateStatus("Connecting to the other student...");
+
+    } catch (error) {
+        console.error(error);
+        updateStatus("Could not process the video call offer.");
+    }
+});
+
+// STUDENT A: RECEIVES ANSWER
+socket.on("call_answer", async data => {
+    if (Number(data.exchange_id) !== exchangeId) return;
+    if (!peerConnection) return;
+
+    try {
+        await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(data.answer)
+        );
+
+        remoteDescriptionSet = true;
+        await processPendingCandidates();
+
+        updateStatus("Answer received. Connecting video and audio...");
+
+    } catch (error) {
+        console.error(error);
+        updateStatus("Could not complete the video connection.");
+    }
+});
+
+// EXCHANGE ICE CANDIDATES
+socket.on("call_ice_candidate", async data => {
+    if (Number(data.exchange_id) !== exchangeId) return;
+    if (!peerConnection || !data.candidate) return;
+
+    try {
+        if (!remoteDescriptionSet) {
+            pendingCandidates.push(data.candidate);
+        } else {
+            await peerConnection.addIceCandidate(
+                new RTCIceCandidate(data.candidate)
+            );
+        }
+    } catch (error) {
+        console.error("ICE candidate error:", error);
+    }
+});
+
+// CALL DECLINED
+socket.on("call_declined", data => {
+    startButton.disabled = false;
+    startButton.textContent = "Start Call";
+    updateStatus(data.message || "The other student declined the call.");
+});
+
+// CALL ERROR
+socket.on("call_error", data => {
+    startButton.disabled = false;
+    startButton.textContent = "Start Call";
+    callModal.style.display = "none";
+
+    updateStatus(data.message || "Something went wrong.");
+});
+
+// OTHER STUDENT LEAVES
+socket.on("call_peer_left", () => {
+    remoteVideo.srcObject = null;
+
+    if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+    }
+
+    pendingCandidates = [];
+    remoteDescriptionSet = false;
+    callAccepted = false;
+
+    startButton.disabled = false;
+    startButton.textContent = "Start Call";
+
+    updateStatus("The other student left the call.");
+});
+
+// CAMERA CONTROL
+cameraButton.addEventListener("click", () => {
+    if (!localStream) {
+        updateStatus("Start or accept a call first.");
+        return;
+    }
+
+    cameraOn = !cameraOn;
+
+    localStream.getVideoTracks().forEach(track => {
+        track.enabled = cameraOn;
+    });
+
+    cameraButton.textContent = cameraOn
+        ? "Turn Camera Off"
+        : "Turn Camera On";
+});
+
+// MICROPHONE CONTROL
+micButton.addEventListener("click", () => {
+    if (!localStream) {
+        updateStatus("Start or accept a call first.");
+        return;
+    }
+
+    micOn = !micOn;
+
+    localStream.getAudioTracks().forEach(track => {
+        track.enabled = micOn;
+    });
+
+    micButton.textContent = micOn
+        ? "Turn Microphone Off"
+        : "Turn Microphone On";
+});
+
+// LEAVE CALL
+function cleanupCall() {
+    socket.emit("leave_call");
+
+    if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+    }
+
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+    }
+
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+
+    pendingCandidates = [];
+    remoteDescriptionSet = false;
+    callAccepted = false;
+}
+
+leaveButton.addEventListener("click", () => {
+    cleanupCall();
+
+    socket.disconnect();
+
+    window.location.href =
+        "{{ url_for('chat', exchange_id=exchange.id) }}";
+});
+
+window.addEventListener("beforeunload", () => {
+    cleanupCall();
+});
+
+</script>
+
+</body>
+</html>

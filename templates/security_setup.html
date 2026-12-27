@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Security Setup</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #171b46, #343b78);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #171b46;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #292f68;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #414a91;
+        }
+
+        .flash-message {
+            color: #c62828;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Security Question Setup</h2>
+
+    <p class="description">
+        Set a security question to help recover your password later.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/security-setup" method="POST">
+
+        <label for="security_question">Choose a Security Question</label>
+
+        <select id="security_question"
+                name="security_question" required>
+
+            <option value="">Select your question</option>
+            <option value="What was the name of your first school?">
+                What was the name of your first school?
+            </option>
+            <option value="What is the name of your first pet?">
+                What is the name of your first pet?
+            </option>
+            <option value="What is your favourite subject?">
+                What is your favourite subject?
+            </option>
+            <option value="What city were you born in?">
+                What city were you born in?
+            </option>
+
+        </select>
+
+        <label for="security_answer">Your Answer</label>
+
+        <input type="text"
+               id="security_answer"
+               name="security_answer"
+               placeholder="Enter your answer"
+               required>
+
+        <button type="submit">Save Security Details</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

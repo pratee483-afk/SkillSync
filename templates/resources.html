@@ -1,0 +1,1350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Resources - SkillSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #25264b;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #171b46;
+            padding: 28px 18px;
+            overflow-y: auto;
+        }
+
+
+        .logo {
+        text-align: center;
+        color: #a5b4fc;
+        font-size: 27px;
+        font-weight: bold;
+        padding: 0 12px;
+        margin-bottom: 8px;
+        }
+
+        .tagline {
+        text-align: center;
+        font-size: 12px;
+        color: #c7c9e9;
+        margin-bottom: 40px;
+        }
+        
+        .sidebar a {
+            display: block;
+            color: #e0e3ff;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #34396f;
+            color: white;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 245px;
+            padding: 38px 40px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 29px;
+            color: #20234f;
+            margin-bottom: 9px;
+        }
+
+        .page-header p,
+        .section-subtitle {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            color: #292653;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            margin-bottom: 22px;
+        }
+
+        /* Cards */
+        .resource-grid,
+        .tutorial-grid,
+        .uploaded-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .resource-card,
+        .uploaded-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(35, 35, 90, 0.06);
+            border: 1px solid #ededfa;
+        }
+
+        .resource-icon,
+        .tutorial-icon {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .resource-card h3,
+        .tutorial-card h3,
+        .uploaded-card h3 {
+            color: #34306e;
+            margin-bottom: 10px;
+        }
+
+        .resource-card p,
+        .tutorial-card p,
+        .uploaded-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .resource-btn {
+            display: inline-block;
+            background: #6258d5;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .resource-btn:hover,
+        .feature-button:hover {
+            background: #5145bd;
+        }
+
+        /* General Sections */
+        .tutorial-section,
+        .feature-section,
+        .upload-section {
+            margin-top: 35px;
+            padding: 28px;
+            background: white;
+            border: 1px solid #ededfa;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(35, 35, 90, 0.06);
+        }
+
+        /* Video Search */
+        .tutorial-search {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        width: 100%;
+        margin: 20px 0 25px;
+        }
+        
+        .tutorial-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 15px;
+        }
+
+        .tutorial-search select {
+        flex: 1;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 15px;
+        background: white;
+        cursor: pointer;
+        }
+
+        .tutorial-card {
+            padding: 23px;
+            border: 1px solid #ededfa;
+            border-radius: 12px;
+            background: #fafaff;
+            transition: 0.3s;
+        }
+
+        .tutorial-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(35,35,90,0.08);
+        }
+
+        .level-label {
+            display: inline-block;
+            padding: 6px 11px;
+            background: #eceaff;
+            color: #5145bd;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .video-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .video-link {
+            display: inline-block;
+            color: #5145bd;
+            background: #eeecff;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .video-link:hover {
+            background: #dedaff;
+        }
+
+        /* Features */
+        .feature-section h2 {
+            color: #292653;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .feature-description {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            background: #fafaff;
+            border: 1px solid #ededfa;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 13px;
+        }
+
+        .feature-card h3 {
+            color: #34306e;
+            margin-bottom: 9px;
+        }
+
+        .feature-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .feature-input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 12px;
+            border: 1px solid #d8d8e8;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .feature-button {
+            background: #6258d5;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            background: #fafaff;
+            border: 1px solid #ededfa;
+            border-radius: 8px;
+        }
+
+        .feature-item label {
+            color: #34306e;
+            font-size: 14px;
+        }
+
+        .feature-item input[type="checkbox"] {
+            accent-color: #6258d5;
+        }
+
+        .feature-progress {
+            height: 10px;
+            background: #e8e7f5;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .feature-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #6258d5;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            color: #5145bd;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* Saved Resources */
+        .saved-resource {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 13px;
+            margin: 10px 0;
+            background: #fafaff;
+            border: 1px solid #ededfa;
+            border-radius: 8px;
+        }
+
+        .saved-resource a {
+            color: #5145bd;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .remove-save {
+            color: #b33b4b;
+            background: #fff0f1;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        /* Upload */
+        .upload-form {
+            max-width: 700px;
+            margin: 20px auto 0;
+        }
+
+        .upload-form label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: bold;
+            color: #34306e;
+            font-size: 14px;
+        }
+
+        .upload-form input,
+        .upload-form textarea,
+        .upload-form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8d8e8;
+            border-radius: 7px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            background: white;
+        }
+
+        .upload-form textarea {
+            resize: vertical;
+            min-height: 95px;
+        }
+
+        .upload-form button {
+            margin-top: 22px;
+            width: 100%;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #e5f7e9;
+            color: #246b35;
+            padding: 13px;
+            border-radius: 8px;
+            margin: 15px 0 22px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Uploaded Resources */
+        .uploaded-section {
+            margin-top: 40px;
+        }
+
+        .uploaded-card h3 {
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .uploaded-card p {
+            color: #666;
+            overflow-wrap: anywhere;
+        }
+
+        .uploaded-card strong {
+            color: #514b88;
+        }
+
+        .uploaded-card a {
+            display: inline-block;
+            margin-top: 12px;
+            background: #6258d5;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            color: #777;
+            margin-top: 20px;
+        }
+
+        /* Daily Tech Tip */
+        .daily-tip {
+            background: linear-gradient(135deg, #eef0ff, #f8f7ff);
+            border: 1px solid #dedcff;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 35px;
+            box-shadow: 0 4px 15px rgba(35, 35, 90, 0.06);
+        }
+
+        .daily-tip h2 {
+            color: #292653;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .daily-tip h3 {
+            color: #5145bd;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .daily-tip p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .daily-tip pre {
+            background: #171b46;
+            color: #e0e3ff;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .daily-tip .tip-output {
+            font-size: 13px;
+            color: #5145bd;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        /* Responsive */
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main {
+                margin-left: 200px;
+                padding: 28px 22px;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin: 3px;
+                padding: 10px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 16px;
+            }
+
+            .resource-grid,
+            .uploaded-grid,
+            .tutorial-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tutorial-search {
+                flex-direction: column;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+
+            .feature-section,
+            .tutorial-section,
+            .upload-section {
+                padding: 18px;
+            }
+
+            .daily-tip {
+                padding: 18px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">🎓 SkillSync</div>
+    <div class="tagline">
+        Learn • Exchange • Grow
+    </div>
+
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+        <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+        <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+        <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+        <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+        <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+        <a href="{{ url_for('resources') }}" class="active">📚 Learning Resources</a>
+        <a href="{{ url_for('progress') }}">📈 My Progress</a>
+        <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+        <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        <a href="{{ url_for('logout') }}">⇥ Logout</a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Welcome to Your Learning Hub</h1>
+            <p>
+                Explore learning materials, follow your learning path,
+                set weekly goals and share useful resources with other students.
+            </p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Teacher Recommended Short Videos -->
+        <section class="tutorial-section" id="video-tutorials">
+
+            <h2 class="section-title">Teacher Recommended Short Videos</h2>
+
+            <p class="section-subtitle">
+                Select your learning level and explore free YouTube tutorials.
+            </p>
+
+            <div class="tutorial-search">
+
+                <input
+                    type="text"
+                    id="tutorialSearch"
+                    placeholder="Search tutorials (Python, Java, HTML...)"
+                    oninput="filterTutorials()">
+
+                <select id="levelFilter" onchange="filterTutorials()">
+                    <option value="all">All Levels</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+
+            </div>
+
+            <div class="tutorial-grid">
+
+                <!-- Python -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">🐍</div>
+                    <h3>Python Programming</h3>
+                    <p>Learn Python basics, functions, OOP and advanced concepts.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=Python+programming+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=Python+intermediate+projects+functions+OOP"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+Python+decorators+generators"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-python"
+                            data-save-title="Python Programming Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=Python+programming+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+                <!-- Java -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">☕</div>
+                    <h3>Java Programming</h3>
+                    <p>Learn Java fundamentals, OOP, collections and advanced concepts.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=Java+programming+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=Java+intermediate+OOP+collections"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+Java+programming+tutorial"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-java"
+                            data-save-title="Java Programming Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=Java+programming+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+                <!-- C Programming -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">💻</div>
+                    <h3>C Programming</h3>
+                    <p>Learn C basics, arrays, pointers, memory and advanced programming.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=C+programming+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=C+programming+pointers+structures"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+C+programming+memory+management"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-c"
+                            data-save-title="C Programming Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=C+programming+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+                <!-- Web Development -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">🌐</div>
+                    <h3>Web Development</h3>
+                    <p>Learn HTML, CSS, JavaScript and modern frontend development.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=HTML+CSS+JavaScript+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=JavaScript+intermediate+projects+DOM"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+React+JS+web+development"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-web"
+                            data-save-title="Web Development Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=web+development+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+                <!-- DBMS -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">🗄️</div>
+                    <h3>DBMS & SQL</h3>
+                    <p>Understand databases, SQL queries, joins and database design.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=DBMS+SQL+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=SQL+joins+subqueries+intermediate"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+SQL+database+optimization"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-dbms"
+                            data-save-title="DBMS and SQL Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=DBMS+SQL+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+                <!-- DSA -->
+                <div class="tutorial-card">
+                    <div class="tutorial-icon">🧠</div>
+                    <h3>DSA & Algorithms</h3>
+                    <p>Study arrays, linked lists, trees, sorting and graph algorithms.</p>
+                    <div class="level-label">All Levels</div>
+
+                    <div class="video-links">
+                        <a class="video-link tutorial-link" data-level="beginner"
+                           href="https://www.youtube.com/results?search_query=Data+Structures+Algorithms+for+beginners"
+                           target="_blank" rel="noopener noreferrer">Beginner Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="intermediate"
+                           href="https://www.youtube.com/results?search_query=DSA+trees+graphs+intermediate"
+                           target="_blank" rel="noopener noreferrer">Intermediate Videos →</a>
+
+                        <a class="video-link tutorial-link" data-level="advanced"
+                           href="https://www.youtube.com/results?search_query=Advanced+algorithms+dynamic+programming"
+                           target="_blank" rel="noopener noreferrer">Advanced Videos →</a>
+                    </div>
+
+                    <button class="feature-button save-button"
+                            data-save-id="video-dsa"
+                            data-save-title="DSA and Algorithms Videos"
+                            data-save-url="https://www.youtube.com/results?search_query=DSA+algorithms+tutorial">
+                        ☆ Save for Later
+                    </button>
+                </div>
+
+            </div>
+
+            <p id="noTutorials" class="empty-message" style="display:none;">
+                No tutorials found. Try another search or level.
+            </p>
+
+        </section>
+
+        <!-- Daily Tech Tip -->
+        <section class="daily-tip">
+
+            <h2>💡 Daily Tech Tip</h2>
+
+            <h3 id="tipTitle">Python Tip 🐍</h3>
+
+            <p id="tipDescription">
+                Use len() to find the number of items in a list.
+            </p>
+
+            <pre><code id="tipCode">fruits = ["Apple", "Mango", "Banana"]
+print(len(fruits))</code></pre>
+
+            <p class="tip-output" id="tipOutput">Output: 3</p>
+
+            <button type="button" class="feature-button" onclick="nextTechTip()">
+                Next Tip →
+            </button>
+
+        </section>
+
+        <!-- Weekly Learning Goals -->
+        <section class="feature-section">
+
+            <h2>🎯 Weekly Learning Goals</h2>
+
+            <p class="feature-description">
+                Set your learning goals for the week and mark them
+                as completed when you finish them.
+            </p>
+
+            <div class="feature-card">
+                <h3>Add a New Goal</h3>
+
+                <input type="text"
+                       id="goalInput"
+                       class="feature-input"
+                       placeholder="Example: Complete Python basics">
+
+                <button type="button" class="feature-button" onclick="addGoal()">
+                    + Add Weekly Goal
+                </button>
+            </div>
+
+            <div id="goalList"></div>
+
+            <p class="progress-text" id="goalProgressText">
+                0 goals completed
+            </p>
+
+        </section>
+
+        <!-- Save for Later -->
+        <section class="feature-section">
+
+            <h2>⭐ Save for Later</h2>
+
+            <p class="feature-description">
+                Your saved videos and study documents are collected here
+                so you can easily find them again.
+            </p>
+
+            <div id="savedList"></div>
+
+        </section>
+
+        <!-- Share Learning Resources -->
+        <section class="upload-section">
+
+            <h2 class="section-title" style="text-align:center;">
+                Share Learning Resources
+            </h2>
+
+            <p class="section-subtitle" style="text-align:center;">
+                Upload useful study materials for other SkillSync students.
+            </p>
+
+            <form class="upload-form"
+                  action="{{ url_for('resources') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label>Resource Title</label>
+
+                <input type="text"
+                       name="title"
+                       placeholder="Enter resource title"
+                       required>
+
+                <label>Description</label>
+
+                <textarea name="description"
+                          placeholder="Write a short description"></textarea>
+
+                <label>Resource Type</label>
+
+                <select name="resource_type" required>
+                    <option value="">Select Resource Type</option>
+                    <option value="Video">Video</option>
+                    <option value="PDF">PDF</option>
+                    <option value="Document">Document</option>
+                    <option value="Image">Image</option>
+                </select>
+
+                <label>Select File</label>
+
+                <input type="file"
+                       name="file"
+                       accept=".pdf,.png,.jpg,.jpeg,.mp4,.doc,.docx,.ppt,.pptx"
+                       required>
+
+                <button type="submit" class="resource-btn">
+                    Upload Resource
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Resources Shared by Students -->
+        <section class="uploaded-section">
+
+            <h2 class="section-title">Resources Shared by Students</h2>
+
+            <p class="section-subtitle">
+                View and open study materials uploaded by SkillSync students.
+            </p>
+
+            {% if resources %}
+
+                <div class="uploaded-grid">
+
+                    {% for resource in resources %}
+
+                        <div class="uploaded-card">
+
+                            <h3>{{ resource.title }}</h3>
+
+                            <p>
+                                <strong>Type:</strong>
+                                {{ resource.resource_type }}
+                            </p>
+
+                            <p>
+                                {{ resource.description or 'No description provided.' }}
+                            </p>
+
+                            <p>
+                                <strong>Uploaded by:</strong>
+                                {{ resource.student_name }}
+                            </p>
+
+                            <a href="{{ url_for('static', filename='uploads/' ~ resource.file_name) }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Open Resource →
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-message">
+                    No learning resources uploaded yet.
+                    Be the first to share one!
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Footer -->
+        <div class="footer">
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script>
+
+        /* Video Search and Level Filter */
+        function filterTutorials() {
+
+            const searchValue = document
+                .getElementById("tutorialSearch")
+                .value.toLowerCase();
+
+            const selectedLevel = document
+                .getElementById("levelFilter")
+                .value;
+
+            const cards = document.querySelectorAll(".tutorial-card");
+
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+
+                const cardText = card.innerText.toLowerCase();
+
+                const matchesSearch = cardText.includes(searchValue);
+
+                const links = card.querySelectorAll(".tutorial-link");
+
+                let matchingLevel = false;
+
+                links.forEach(link => {
+
+                    const level = link.dataset.level;
+
+                    const showLink =
+                        selectedLevel === "all" ||
+                        level === selectedLevel;
+
+                    link.style.display =
+                        showLink ? "inline-block" : "none";
+
+                    if (showLink) {
+                        matchingLevel = true;
+                    }
+
+                });
+
+                const showCard = matchesSearch && matchingLevel;
+
+                card.style.display = showCard ? "block" : "none";
+
+                if (showCard) {
+                    visibleCount++;
+                }
+
+            });
+
+            document.getElementById("noTutorials").style.display =
+                visibleCount === 0 ? "block" : "none";
+        }
+
+        /* Weekly Learning Goals */
+        let weeklyGoals = JSON.parse(
+            localStorage.getItem("skillsyncGoals") || "[]"
+        );
+
+        function saveGoals() {
+            localStorage.setItem(
+                "skillsyncGoals",
+                JSON.stringify(weeklyGoals)
+            );
+        }
+
+        function renderGoals() {
+
+            const goalList = document.getElementById("goalList");
+
+            goalList.innerHTML = "";
+
+            let completed = 0;
+
+            if (weeklyGoals.length === 0) {
+                goalList.innerHTML =
+                    '<div class="empty-message">No weekly goals added yet.</div>';
+            }
+
+            weeklyGoals.forEach((goal, index) => {
+
+                if (goal.done) {
+                    completed++;
+                }
+
+                const item = document.createElement("div");
+                item.className = "feature-item";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = goal.done;
+
+                checkbox.addEventListener("change", function() {
+                    weeklyGoals[index].done = checkbox.checked;
+                    saveGoals();
+                    renderGoals();
+                });
+
+                const label = document.createElement("label");
+                label.textContent = goal.text;
+                label.style.flex = "1";
+
+                if (goal.done) {
+                    label.style.textDecoration = "line-through";
+                }
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "remove-save";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", function() {
+                    weeklyGoals.splice(index, 1);
+                    saveGoals();
+                    renderGoals();
+                });
+
+                item.appendChild(checkbox);
+                item.appendChild(label);
+                item.appendChild(deleteButton);
+
+                goalList.appendChild(item);
+
+            });
+
+            document.getElementById("goalProgressText").textContent =
+                completed + " of " + weeklyGoals.length + " goals completed";
+        }
+
+        function addGoal() {
+
+            const input = document.getElementById("goalInput");
+
+            const goalText = input.value.trim();
+
+            if (goalText === "") {
+                alert("Please enter a learning goal.");
+                return;
+            }
+
+            weeklyGoals.push({
+                text: goalText,
+                done: false
+            });
+
+            saveGoals();
+
+            input.value = "";
+
+            renderGoals();
+        }
+
+        renderGoals();
+
+        /* Save for Later */
+        let savedResources = JSON.parse(
+            localStorage.getItem("skillsyncSaved") || "[]"
+        );
+
+        function saveResources() {
+            localStorage.setItem(
+                "skillsyncSaved",
+                JSON.stringify(savedResources)
+            );
+        }
+
+        function renderSavedResources() {
+
+            const savedList = document.getElementById("savedList");
+
+            savedList.innerHTML = "";
+
+            if (savedResources.length === 0) {
+                savedList.innerHTML =
+                    '<div class="empty-message">No saved resources yet. Use the Save for Later buttons above to bookmark useful materials.</div>';
+            }
+
+            savedResources.forEach((resource, index) => {
+
+                const item = document.createElement("div");
+                item.className = "saved-resource";
+
+                const link = document.createElement("a");
+                link.textContent = resource.title;
+                link.href = resource.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                const removeButton = document.createElement("button");
+                removeButton.className = "remove-save";
+                removeButton.textContent = "Remove";
+
+                removeButton.addEventListener("click", function() {
+                    savedResources.splice(index, 1);
+                    saveResources();
+                    renderSavedResources();
+                    updateSaveButtons();
+                });
+
+                item.appendChild(link);
+                item.appendChild(removeButton);
+
+                savedList.appendChild(item);
+
+            });
+
+            updateSaveButtons();
+        }
+
+        function updateSaveButtons() {
+
+            document.querySelectorAll(".save-button").forEach(button => {
+
+                const isSaved = savedResources.some(
+                    resource => resource.id === button.dataset.saveId
+                );
+
+                button.textContent = isSaved
+                    ? "★ Saved"
+                    : "☆ Save for Later";
+
+            });
+        }
+
+        document.querySelectorAll(".save-button").forEach(button => {
+
+            button.addEventListener("click", function() {
+
+                const id = button.dataset.saveId;
+
+                const existingIndex = savedResources.findIndex(
+                    resource => resource.id === id
+                );
+
+                if (existingIndex !== -1) {
+                    savedResources.splice(existingIndex, 1);
+                } else {
+                    savedResources.push({
+                        id: id,
+                        title: button.dataset.saveTitle,
+                        url: button.dataset.saveUrl
+                    });
+                }
+
+                saveResources();
+                renderSavedResources();
+
+            });
+
+        });
+
+        renderSavedResources();
+
+        /* Daily Tech Tips */
+        const techTips = [
+            {
+                title: "Python Tip 🐍",
+                description: "Use len() to find the number of items in a list.",
+                code: 'fruits = ["Apple", "Mango", "Banana"]\nprint(len(fruits))',
+                output: "Output: 3"
+            },
+            {
+                title: "Java Tip ☕",
+                description: "Use length() to count characters in a string.",
+                code: 'String name = "SkillSync";\nSystem.out.println(name.length());',
+                output: "Output: 9"
+            },
+            {
+                title: "HTML Tip 🌐",
+                description: "Use alt to describe images.",
+                code: '<img src="photo.jpg" alt="My Photo">',
+                output: "Tip: Alt text improves accessibility."
+            },
+            {
+                title: "JavaScript Tip 💻",
+                description: "Use const for values that should not be reassigned.",
+                code: 'const language = "JavaScript";\nconsole.log(language);',
+                output: "Output: JavaScript"
+            },
+            {
+                title: "SQL Tip 🗄️",
+                description: "Use ORDER BY to sort records.",
+                code: 'SELECT * FROM students\nORDER BY name ASC;',
+                output: "Tip: ASC sorts records in ascending order."
+            }
+        ];
+
+        /* Select the next tip when the page is refreshed */
+        const savedTip = sessionStorage.getItem("skillsyncCurrentTip");
+
+        let currentTip = savedTip === null ? -1 : Number(savedTip);
+
+        currentTip = (currentTip + 1) % techTips.length;
+
+        function showTechTip() {
+
+            const tip = techTips[currentTip];
+
+            document.getElementById("tipTitle").textContent = tip.title;
+            document.getElementById("tipDescription").textContent = tip.description;
+            document.getElementById("tipCode").textContent = tip.code;
+            document.getElementById("tipOutput").textContent = tip.output;
+
+            sessionStorage.setItem(
+                "skillsyncCurrentTip",
+                currentTip
+            );
+        }
+
+        function nextTechTip() {
+
+            currentTip = (currentTip + 1) % techTips.length;
+
+            showTechTip();
+        }
+
+        /* Display a tip when the page loads */
+        showTechTip();
+
+    </script>
+
+</body>
+</html>

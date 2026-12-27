@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Incoming Requests</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #171b46;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #171b46;
+            color: white;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 12px;
+            color: #c7c9e9;
+            margin-bottom: 40px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar nav a {
+            color: #d9dcff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: #6258d5;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid #42488c;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #6258d5;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .topbar h3 {
+            color: #292c65;
+        }
+
+        .student-name {
+            color: #5146b8;
+            font-weight: bold;
+        }
+
+        .content {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        /* Welcome banner */
+        .welcome {
+            background: linear-gradient(120deg, #202354, #6258d5);
+            padding: 32px;
+            border-radius: 17px;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #e0e1ff;
+            line-height: 1.7;
+        }
+
+        /* Messages */
+        .message {
+            padding: 14px 17px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            background: #eee9ff;
+            color: #48328c;
+            font-size: 14px;
+        }
+
+        /* Request cards */
+        .section-heading {
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            color: #29265f;
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: #777;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.06);
+            border: 1px solid #eeeeff;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .request-header h3 {
+            color: #5145bd;
+            font-size: 19px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #fff4d8;
+            color: #946200;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail {
+            background: #f7f7ff;
+            padding: 15px;
+            border-radius: 9px;
+            min-width: 0;
+        }
+
+        .detail strong {
+            display: block;
+            color: #5145bd;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .actions form {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .accept {
+            background: #218653;
+        }
+
+        .accept:hover {
+            background: #176b40;
+        }
+
+        .reject {
+            background: #d64545;
+        }
+
+        .reject:hover {
+            background: #ad3030;
+        }
+
+        /* Empty state */
+        .empty {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: #777;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.05);
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty h3 {
+            color: #29265f;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            line-height: 1.7;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #5145bd;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-button:hover {
+            background: #39318f;
+        }
+
+        footer {
+            margin-top: 30px;
+            padding: 20px;
+            text-align: center;
+            background: #171b46;
+            color: #d9dcff;
+            font-size: 13px;
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .tagline {
+                margin-bottom: 20px;
+            }
+
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar nav a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .logout {
+                margin-top: 18px;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .topbar {
+                padding: 17px;
+                flex-wrap: wrap;
+            }
+
+            .welcome {
+                padding: 23px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">🎓 SkillSync</div>
+        <div class="tagline">Learn • Exchange • Grow</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+            <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+            <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+            <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+            <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+            <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+            <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+            <a href="{{ url_for('progress') }}">📈 My Progress</a>
+            <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">⇥ Logout</a>
+
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+        <div class="topbar">
+            <h3>Incoming Exchange Requests</h3>
+
+            <div class="student-name">
+                Welcome, {{ session.get('student_name', 'Student') }}
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- Welcome banner -->
+            <section class="welcome">
+                <h1>Manage Your Exchange Requests 📩</h1>
+
+                <p>
+                    See what other students want to learn from you.
+                    Accept requests to start sharing knowledge or
+                    reject requests that do not match your interests.
+                </p>
+            </section>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Requests -->
+            <div class="section-heading">
+                <h2>Your Incoming Requests</h2>
+                <p>Review the exchange requests sent by other students.</p>
+            </div>
+
+            {% if exchanges %}
+
+                {% for exchange in exchanges %}
+
+                    <div class="request-card">
+
+                        <div class="request-header">
+
+                            <h3>Exchange Request #{{ exchange.id }}</h3>
+
+                            <span class="status">
+                                {{ exchange.status }}
+                            </span>
+
+                        </div>
+
+                        <div class="details-grid">
+
+                            <div class="detail">
+                                <strong>👤 Requested By</strong>
+                                <p>{{ exchange.requester_name }}</p>
+                            </div>
+
+                            <div class="detail">
+                                <strong>📚 Skill Offered</strong>
+                                <p>{{ exchange.offered_skill }}</p>
+                            </div>
+
+                            <div class="detail">
+                                <strong>🎯 Skill Wanted</strong>
+                                <p>{{ exchange.wanted_skill }}</p>
+                            </div>
+
+                            <div class="detail">
+                                <strong>💻 Learning Method</strong>
+                                <p>{{ exchange.learning_method }}</p>
+                            </div>
+
+                            <div class="detail" style="grid-column: 1 / -1;">
+                                <strong>📝 Additional Details</strong>
+                                <p>
+                                    {{ exchange.description or 'No additional details' }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        {% if exchange.status == 'Pending' %}
+
+                            <div class="actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('respond_exchange',
+                                      exchange_id=exchange.id, action='accepted') }}">
+
+                                    <button type="submit" class="accept">
+                                        ✓ Accept Request
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('respond_exchange',
+                                      exchange_id=exchange.id, action='rejected') }}">
+
+                                    <button type="submit" class="reject">
+                                        ✕ Reject Request
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty">
+
+                    <div class="empty-icon">📭</div>
+
+                    <h3>No Incoming Requests Yet</h3>
+
+                    <p>
+                        You don't have any incoming exchange requests right now.
+                        When another student sends you a request,
+                        it will appear here.
+                    </p>
+
+                    <a href="{{ url_for('dashboard') }}" class="back-button">
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <footer>
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

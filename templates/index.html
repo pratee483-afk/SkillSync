@@ -1,0 +1,740 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync | Learn, Share & Grow</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6ff;
+            color: #25264b;
+        }
+
+        /* NAVIGATION */
+
+        header {
+            background: #151b49;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .logo {
+            color: #a5b4fc;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #f0f1ff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #a5b4fc;
+        }
+
+        nav .nav-btn {
+            background: #7057db;
+            padding: 12px 20px;
+            border-radius: 9px;
+            color: white;
+        }
+
+        nav .nav-btn:hover {
+            background: #8874ed;
+            color: white;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            min-height: 600px;
+            padding: 85px 8%;
+            background:
+                radial-gradient(circle at 80% 40%, #343b82 0, transparent 35%),
+                linear-gradient(120deg, #151b49, #242c68);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 55px;
+            color: white;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 650px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(165,180,252,0.16);
+            border: 1px solid rgba(165,180,252,0.25);
+            color: #c4ccff;
+            padding: 11px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 59px);
+            line-height: 1.18;
+            margin-bottom: 24px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero h1 span {
+            color: #a5b4fc;
+        }
+
+        .hero-content > p {
+            color: #d2d8f5;
+            line-height: 1.9;
+            font-size: 16px;
+            max-width: 570px;
+            margin-bottom: 30px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #6955d5, #8870ed);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(112,87,219,0.3);
+        }
+
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid #a5b4fc;
+        }
+
+        /* HERO VISUAL */
+
+        .hero-visual {
+            flex: 1;
+            max-width: 440px;
+            min-height: 390px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .visual-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: #7663e5;
+            opacity: 0.25;
+            filter: blur(65px);
+            border-radius: 50%;
+        }
+
+        .learning-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 370px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            padding: 35px 25px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 55px rgba(0,0,0,0.18);
+        }
+
+        .learning-icons {
+            font-size: 48px;
+            margin-bottom: 25px;
+        }
+
+        .learning-card h2 {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .learning-card > p {
+            color: #d6dcff;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .skill-pills {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 25px;
+        }
+
+        .skill-pills span {
+            background: rgba(165,180,252,0.18);
+            border: 1px solid rgba(165,180,252,0.25);
+            padding: 9px 13px;
+            border-radius: 20px;
+            color: #e0e5ff;
+            font-size: 12px;
+        }
+
+        .floating-label {
+            position: absolute;
+            z-index: 2;
+            background: white;
+            color: #34336d;
+            padding: 13px 17px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .label-one {
+            top: 18px;
+            right: -5px;
+        }
+
+        .label-two {
+            bottom: 18px;
+            left: -12px;
+        }
+
+        /* SECTION COMMON */
+
+        .section-heading {
+            text-align: center;
+            font-size: 34px;
+            color: #25264b;
+            margin-bottom: 13px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #8588a0;
+            line-height: 1.7;
+            margin-bottom: 45px;
+        }
+
+        /* EXPLORE PLATFORM */
+
+        .explore-platform {
+            padding: 85px 8%;
+            background: #f5f6ff;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 23px;
+        }
+
+        .explore-card {
+            background: white;
+            border: 1px solid #ebebfa;
+            border-radius: 17px;
+            padding: 30px 25px;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(35,38,90,0.04);
+        }
+
+        .explore-card:hover {
+            transform: translateY(-7px);
+            border-color: #b9b0f4;
+            box-shadow: 0 13px 30px rgba(55,48,130,0.10);
+        }
+
+        .explore-icon {
+            width: 57px;
+            height: 57px;
+            border-radius: 15px;
+            background: #eeecff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            margin-bottom: 22px;
+        }
+
+        .explore-card h3 {
+            color: #292b5b;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .explore-card p {
+            color: #8588a0;
+            line-height: 1.7;
+            font-size: 14px;
+            min-height: 70px;
+            margin-bottom: 20px;
+        }
+
+        .explore-card a {
+            text-decoration: none;
+            color: #6258d5;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .explore-card a:hover {
+            color: #39318e;
+        }
+
+        /* HOW IT WORKS */
+
+        .how {
+            padding: 85px 8%;
+            background: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .step {
+            text-align: center;
+            background: #f8f8ff;
+            border: 1px solid #ededfa;
+            padding: 35px 25px;
+            border-radius: 17px;
+        }
+
+        .step-number {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 22px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #5145bd, #8975ed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .step h3 {
+            color: #292b5b;
+            margin-bottom: 13px;
+            font-size: 18px;
+        }
+
+        .step p {
+            color: #8588a0;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* CALL TO ACTION */
+
+        .cta {
+            margin: 75px 8%;
+            padding: 65px 25px;
+            text-align: center;
+            border-radius: 23px;
+            color: white;
+            background: linear-gradient(120deg, #292c70, #6955d5);
+        }
+
+        .cta h2 {
+            font-size: 31px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            color: #e1e3ff;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        .cta .btn {
+            background: white;
+            color: #5145bd;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #111638;
+            color: #c7c9dc;
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 950px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-content > p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                width: 100%;
+            }
+
+            .explore-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            header {
+                justify-content: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero {
+                padding: 60px 6%;
+            }
+
+            .hero h1 {
+                font-size: 37px;
+            }
+
+            .hero-visual {
+                min-height: 350px;
+            }
+
+            .floating-label {
+                font-size: 11px;
+            }
+
+            .explore-platform,
+            .how {
+                padding: 65px 6%;
+            }
+
+            .explore-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                font-size: 27px;
+            }
+
+            .cta {
+                margin: 45px 5%;
+                padding: 45px 20px;
+            }
+
+            .cta h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header>
+
+        <div class="logo">✦ SkillSync</div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#explore">Explore Platform</a>
+            <a href="#how">How It Works</a>
+            <a href="{{ url_for('admin_login') }}">Admin Login</a>
+
+            {% if session.get('student_id') %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}" class="nav-btn">Get Started</a>
+            {% endif %}
+        </nav>
+
+    </header>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                ✨ Student Skill Learning Platform
+            </span>
+
+            <h1>
+                Learn Skills.<br>
+                <span>Share Knowledge.</span><br>
+                Grow Together.
+            </h1>
+
+            <p>
+                Discover your abilities, connect with talented students,
+                exchange skills and explore learning resources.
+                Build your future with SkillSync.
+            </p>
+
+            <div class="hero-buttons">
+
+                {% if session.get('student_id') %}
+                    <a href="{{ url_for('dashboard') }}" class="btn">
+                        Go to Dashboard →
+                    </a>
+                    <a href="#explore" class="btn secondary-btn">
+                        Explore Platform
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn">
+                        Get Started →
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn secondary-btn">
+                        Login
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- CREATIVE LEARNING VISUAL -->
+
+        <div class="hero-visual">
+
+            <div class="visual-glow"></div>
+
+            <div class="learning-card">
+
+                <div class="learning-icons">
+                    🎓 💻 📚
+                </div>
+
+                <h2>Learn Together</h2>
+
+                <p>
+                    Connect with students, exchange knowledge
+                    and develop new skills every day.
+                </p>
+
+                <div class="skill-pills">
+                    <span>Python</span>
+                    <span>Java</span>
+                    <span>Web Development</span>
+                    <span>Communication</span>
+                    <span>Programming Language</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- EXPLORE PLATFORM -->
+
+    <section class="explore-platform" id="explore">
+
+        <h2 class="section-heading">Explore Your Platform</h2>
+
+        <p class="section-subtitle">
+            Everything you need to learn, share and grow together.
+        </p>
+
+        <div class="explore-grid">
+
+            <div class="explore-card">
+                <div class="explore-icon">👤</div>
+                <h3>My Profile</h3>
+                <p>
+                    View and manage your student profile
+                    and personal details.
+                </p>
+                <a href="{{ url_for('profile') }}">View Profile →</a>
+            </div>
+
+            <div class="explore-card">
+                <div class="explore-icon">📊</div>
+                <h3>Skill Analysis</h3>
+                <p>
+                    Discover your strengths and identify
+                    skills you want to improve.
+                </p>
+                <a href="{{ url_for('skills') }}">Analyze Skills →</a>
+            </div>
+
+            <div class="explore-card">
+                <div class="explore-icon">🤝</div>
+                <h3>Skill Matching</h3>
+                <p>
+                    Find students who can share useful
+                    skills and knowledge with you.
+                </p>
+                <a href="{{ url_for('matching') }}">Find Matches →</a>
+            </div>
+
+            <div class="explore-card">
+                <div class="explore-icon">🔄</div>
+                <h3>Skill Exchange</h3>
+                <p>
+                    Share your knowledge and learn
+                    something new from other students.
+                </p>
+                <a href="{{ url_for('exchange') }}">Start Exchange →</a>
+            </div>
+
+            <div class="explore-card">
+                <div class="explore-icon">📚</div>
+                <h3>Learning Resources</h3>
+                <p>
+                    Explore useful learning materials,
+                    documents and videos.
+                </p>
+                <a href="{{ url_for('resources') }}">Explore Resources →</a>
+            </div>
+
+            <div class="explore-card">
+                <div class="explore-icon">📈</div>
+                <h3>My Progress</h3>
+                <p>
+                    Keep track of your learning activities
+                    and skill development.
+                </p>
+                <a href="{{ url_for('progress') }}">View Progress →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="how" id="how">
+
+        <h2 class="section-heading">How SkillSync Works</h2>
+
+        <p class="section-subtitle">
+            Start learning in three simple steps.
+        </p>
+
+        <div class="steps">
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Discover Your Skills</h3>
+                <p>
+                    Create your account, explore your abilities
+                    and identify skills you want to improve.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Connect & Exchange</h3>
+                <p>
+                    Find other students, share your knowledge
+                    and learn new skills together.
+                </p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Learn & Grow</h3>
+                <p>
+                    Explore resources, track your progress
+                    and continue your learning journey.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CALL TO ACTION -->
+
+    <section class="cta">
+
+        <h2>Ready to Grow Your Skills?</h2>
+
+        <p>
+            Share what you know. Learn what you don't.
+            Grow together with SkillSync.
+        </p>
+
+        {% if session.get('student_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                Visit Dashboard →
+            </a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn">
+                Join SkillSync →
+            </a>
+        {% endif %}
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </p>
+        <p style="margin-top: 8px;">
+            Learn • Share • Grow Together
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

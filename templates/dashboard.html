@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #171b46;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #171b46;
+            color: white;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 12px;
+            color: #c7c9e9;
+            margin-bottom: 40px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar nav a {
+            color: #d9dcff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: #6258d5;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid #42488c;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #6258d5;
+        }
+
+        /* Main area */
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            gap: 15px;
+        }
+
+        .topbar h3 {
+            color: #292c65;
+        }
+
+        .student-name {
+            color: #5146b8;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Welcome banner */
+        .welcome {
+            background: linear-gradient(120deg, #202354, #6258d5);
+            border-radius: 18px;
+            padding: 38px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #e0e1ff;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        .welcome-icon {
+            font-size: 75px;
+        }
+
+        .welcome-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: white;
+            color: #5145bd;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .welcome-button:hover {
+            background: #e9e7ff;
+        }
+
+        /* Section heading */
+        .section-heading {
+            margin: 30px 0 18px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            color: #24265c;
+        }
+
+        .section-heading p {
+            color: #777;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        /* Feature cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(32, 35, 90, 0.06);
+            transition: 0.25s;
+            border: 1px solid #eeeeff;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 9px 22px rgba(32, 35, 90, 0.12);
+        }
+
+        .card-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            margin-bottom: 17px;
+            background: #eeedff;
+        }
+
+        .card h3 {
+            color: #29265f;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #707080;
+            line-height: 1.6;
+            font-size: 14px;
+            min-height: 45px;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 17px;
+            padding: 11px 17px;
+            background: #5145bd;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            background: #39318f;
+        }
+
+        /* Bottom banner */
+        .journey-banner {
+            margin-top: 30px;
+            padding: 27px;
+            border-radius: 15px;
+            background: linear-gradient(110deg, #6258d5, #3977ed);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .journey-banner h2 {
+            margin-bottom: 9px;
+        }
+
+        .journey-banner p {
+            color: #eeeeff;
+            line-height: 1.5;
+        }
+
+        .journey-banner a {
+            background: white;
+            color: #39318f;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 9px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        footer {
+            margin-top: 30px;
+            padding: 20px;
+            text-align: center;
+            background: #171b46;
+            color: #d9dcff;
+            font-size: 13px;
+        }
+
+        /* Notification popup */
+        .notification-toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: white;
+            color: #333;
+            padding: 18px 22px;
+            width: 320px;
+            max-width: calc(100vw - 30px);
+            border-left: 5px solid #6c63ff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .notification-toast.show {
+            display: block;
+        }
+
+        .notification-toast h4 {
+            color: #6c63ff;
+            margin-bottom: 8px;
+        }
+
+        .notification-toast p {
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-toast button {
+            float: right;
+            border: none;
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive design */
+        @media(max-width: 1050px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .tagline {
+                margin-bottom: 20px;
+            }
+
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar nav a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .logout {
+                margin-top: 18px;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .topbar {
+                padding: 17px;
+                flex-wrap: wrap;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .journey-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .notification-toast {
+                right: 15px;
+                bottom: 15px;
+            }
+        }
+        /* Red notification number on every page */
+.notification-badge {
+    color: #ff3333 !important;
+    background: transparent !important;
+    font-size: 15px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">🎓 SkillSync</div>
+        <div class="tagline">Learn • Exchange • Grow</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+            <a href="{{ url_for('dashboard') }}" class="active">❖ Dashboard</a>
+            <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+            <a href="{{ url_for('matching') }}">🤝 Skill Matching</a>
+            <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+            <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+            <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+            <a href="{{ url_for('progress') }}">📈 My Progress</a>
+            <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">⇥ Logout</a>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+        <div class="topbar">
+            <h3>SkillSync Dashboard</h3>
+
+            <div class="student-name">
+                Welcome, {{ session.get('student_name', 'Student') }}
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- Welcome banner -->
+            <section class="welcome">
+
+                <div>
+                    <h1>Welcome to SkillSync!🎓 {{ student_name }} </h1>
+
+                    <p>
+                        Learn new skills, share your knowledge and grow together.
+                        Discover your strengths, connect with other students
+                        and build your future through collaborative learning.
+                    </p>
+
+                    <a href="{{ url_for('skills') }}" class="welcome-button">
+                        Explore Features →
+                    </a>
+                </div>
+
+                <div class="welcome-icon">💡📚</div>
+
+            </section>
+
+            <!-- Feature section -->
+            <div class="section-heading">
+                <h2>Explore Your Platform</h2>
+                <p>Everything you need to learn, connect and improve your skills.</p>
+            </div>
+
+            <div class="cards">
+
+                <div class="card">
+                    <div class="card-icon">👤</div>
+                    <h3>My Profile</h3>
+                    <p>View and manage your student profile and personal details.</p>
+                    <a href="{{ url_for('profile') }}">View Profile →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h3>Skill Analysis</h3>
+                    <p>Discover your strengths and identify skills you want to improve.</p>
+                    <a href="{{ url_for('skills') }}">Analyze Skills →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🤝</div>
+                    <h3>Skill Matching</h3>
+                    <p>Find students who have the skills you want to learn.</p>
+                    <a href="{{ url_for('matching') }}">Find Matches →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔄</div>
+                    <h3>Skill Exchange</h3>
+                    <p>Share your knowledge and learn new skills from other students.</p>
+                    <a href="{{ url_for('exchange') }}">Start Exchange →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📩</div>
+                    <h3>Incoming Requests</h3>
+                    <p>View skill exchange requests sent to you by other students.</p>
+                    <a href="{{ url_for('incoming_exchanges') }}">View Requests →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔁</div>
+                    <h3>My Exchanges</h3>
+                    <p>Check the status of skill exchange requests you have submitted.</p>
+                    <a href="{{ url_for('my_exchanges') }}">View My Exchanges →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📚</div>
+                    <h3>Learning Resources</h3>
+                    <p>Upload, explore and access useful learning materials.</p>
+                    <a href="{{ url_for('resources') }}">Explore Resources →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <h3>My Progress</h3>
+                    <p>Track your learning activities and skill development.</p>
+                    <a href="{{ url_for('progress') }}">View Progress →</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔔</div>
+                    <h3>Notifications</h3>
+                    <p>Stay updated about exchange requests and platform activities.</p>
+                    <a href="{{ url_for('notifications') }}">View Notifications →</a>
+                </div>
+
+            </div>
+
+            <!-- Learning journey banner -->
+            <section class="journey-banner">
+
+                <div>
+                    <h2>🏆 Start Your Learning Journey Today!</h2>
+                    <p>
+                        Build skills, connect with peers and achieve your
+                        learning goals with SkillSync.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('skills') }}">Start Learning →</a>
+
+            </section>
+
+        </div>
+
+        <footer>
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Notification popup container -->
+<div id="notificationContainer" aria-live="polite"></div>
+
+<script>
+    // Check for new notifications
+    async function checkNotifications() {
+        try {
+            const response = await fetch(
+                "{{ url_for('check_notifications') }}"
+            );
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data.notifications && data.notifications.length > 0) {
+                data.notifications.forEach(notification => {
+                    showNotification(notification.message);
+                });
+            }
+
+        } catch (error) {
+            console.error("Notification error:", error);
+        }
+    }
+
+    // Display notification popup
+    function showNotification(message) {
+        const container = document.getElementById("notificationContainer");
+
+        const toast = document.createElement("div");
+        toast.className = "notification-toast";
+
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.textContent = "×";
+        closeButton.setAttribute("aria-label", "Close notification");
+
+        closeButton.addEventListener("click", function() {
+            toast.remove();
+        });
+
+        const heading = document.createElement("h4");
+        heading.textContent = "🔔 New Notification";
+
+        const messageText = document.createElement("p");
+        messageText.textContent = message;
+
+        toast.appendChild(closeButton);
+        toast.appendChild(heading);
+        toast.appendChild(messageText);
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.classList.add("show");
+        });
+
+        setTimeout(() => {
+            toast.remove();
+        }, 8000);
+    }
+
+    // Check when dashboard opens
+    checkNotifications();
+
+    // Check again every 10 seconds
+    setInterval(checkNotifications, 10000);
+</script>
+
+</body>
+</html>

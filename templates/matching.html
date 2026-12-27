@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Skill Matching</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5ff;
+            color: #171b46;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #171b46;
+            color: white;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #a5b4fc;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 12px;
+            color: #c7c9e9;
+            margin-bottom: 40px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .sidebar nav a {
+            color: #d9dcff;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: #6258d5;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            display: block;
+            padding: 13px;
+            text-align: center;
+            border: 1px solid #42488c;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logout:hover {
+            background: #6258d5;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .topbar h3 {
+            color: #292c65;
+        }
+
+        .student-name {
+            color: #5146b8;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Welcome banner */
+        .welcome {
+            background: linear-gradient(120deg, #202354, #6258d5);
+            padding: 32px;
+            border-radius: 17px;
+            color: white;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #e0e1ff;
+            line-height: 1.7;
+        }
+
+        /* Search */
+        .search-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.06);
+            margin-bottom: 30px;
+        }
+
+        .search-card h2 {
+            font-size: 20px;
+            margin-bottom: 9px;
+            color: #29265f;
+        }
+
+        .search-card p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 17px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid #cdd2ed;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-form input:focus {
+            border-color: #6258d5;
+            box-shadow: 0 0 0 3px rgba(98,88,213,0.1);
+        }
+
+        .search-button {
+            padding: 14px 23px;
+            background: #5145bd;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #39318f;
+        }
+
+        .clear-search {
+            display: inline-block;
+            margin-top: 15px;
+            color: #5145bd;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* Student cards */
+        .section-heading {
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            font-size: 22px;
+            color: #24265c;
+        }
+
+        .section-heading p {
+            color: #777;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .student-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .student-card {
+            background: white;
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.06);
+            border: 1px solid #eeeeff;
+            transition: 0.25s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 9px 22px rgba(32,35,90,0.12);
+        }
+
+        .student-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            background: #eeedff;
+            color: #5145bd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .student-header h3 {
+            color: #29265f;
+            margin-bottom: 5px;
+        }
+
+        .student-header p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .detail-group {
+            margin-bottom: 17px;
+        }
+
+        .detail-group h4 {
+            font-size: 14px;
+            color: #29265f;
+            margin-bottom: 9px;
+        }
+
+        .detail-group p {
+            font-size: 14px;
+            color: #707080;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeedff;
+            color: #5145bd;
+            padding: 7px 12px;
+            margin: 3px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .level {
+            display: inline-block;
+            background: #e5f8ef;
+            color: #176b3a;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .connect-button {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 13px;
+            margin-top: 20px;
+            background: #5145bd;
+            color: white;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .connect-button:hover {
+            background: #39318f;
+        }
+
+        /* Empty results */
+        .empty-message {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: #777;
+            box-shadow: 0 4px 18px rgba(32,35,90,0.05);
+        }
+
+        .empty-message .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-message h3 {
+            color: #29265f;
+            margin-bottom: 10px;
+        }
+
+        .empty-message p {
+            line-height: 1.7;
+        }
+
+        footer {
+            margin-top: 35px;
+            padding: 20px;
+            text-align: center;
+            background: #171b46;
+            color: #d9dcff;
+            font-size: 13px;
+        }
+
+        @media(max-width: 1000px) {
+            .student-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .tagline {
+                margin-bottom: 20px;
+            }
+
+            .sidebar nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar nav a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .logout {
+                margin-top: 18px;
+            }
+
+            .content {
+                padding: 17px;
+            }
+
+            .topbar {
+                padding: 17px;
+                flex-wrap: wrap;
+            }
+
+            .welcome {
+                padding: 23px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">🎓 SkillSync</div>
+        <div class="tagline">Learn • Exchange • Grow</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+            <a href="{{ url_for('dashboard') }}">❖ Dashboard</a>
+            <a href="{{ url_for('skills') }}">📊 Skill Analysis</a>
+            <a href="{{ url_for('matching') }}" class="active">🤝 Skill Matching</a>
+            <a href="{{ url_for('exchange') }}">🔄 Skill Exchange</a>
+            <a href="{{ url_for('incoming_exchanges') }}">
+    📩 Incoming Requests
+
+    {% if pending_incoming_count > 0 %}
+        <span class="incoming-badge">
+            {{ pending_incoming_count }}
+        </span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('my_exchanges') }}">🔁 My Exchanges</a>
+            <a href="{{ url_for('resources') }}">📚 Learning Resources</a>
+            <a href="{{ url_for('progress') }}">📈 My Progress</a>
+            <a href="{{ url_for('notifications') }}">
+    🔔 Notifications
+    {% if unread_notification_count > 0 %}
+        <span class="notification-badge">{{ unread_notification_count }}</span>
+    {% endif %}
+</a>
+            <a href="{{ url_for('profile') }}">👤 My Profile</a>
+        </nav>
+        <a href="{{ url_for('logout') }}" class="logout">⇥ Logout</a>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+        <div class="topbar">
+            <h3>Skill Matching Dashboard</h3>
+
+            <div class="student-name">
+                Welcome, {{ session.get('student_name', 'Student') }}
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- Welcome -->
+            <section class="welcome">
+                <h1>Find Your Skill Partner 🤝</h1>
+                <p>
+                    Discover students with different skills, connect with
+                    your learning partners and exchange knowledge together.
+                </p>
+            </section>
+
+            <!-- Search -->
+            <section class="search-card">
+
+                <h2>🔍 Search for Students</h2>
+
+                <p>
+                    Enter a skill to find students who have experience
+                    or knowledge in that area.
+                </p>
+
+                <form method="GET" action="{{ url_for('matching') }}"
+                      class="search-form">
+
+                    <input
+                        type="text"
+                        name="skill"
+                        value="{{ search_skill }}"
+                        placeholder="Example: Python, Java, HTML, CSS"
+                    >
+
+                    <button type="submit" class="search-button">
+                        Find Students →
+                    </button>
+
+                </form>
+
+                {% if search_skill %}
+                    <a href="{{ url_for('matching') }}" class="clear-search">
+                        ✕ Clear Search
+                    </a>
+                {% endif %}
+
+            </section>
+
+            <!-- Student results -->
+            <div class="section-heading">
+
+                {% if search_skill %}
+                    <h2>Search Results</h2>
+                    <p>Students matching your search: {{ search_skill }}</p>
+                {% else %}
+                    <h2>Suggested Students</h2>
+                    <p>Explore student profiles and discover learning partners.</p>
+                {% endif %}
+
+            </div>
+
+            {% if students %}
+
+                <div class="student-cards">
+
+                    {% for student in students %}
+
+                        <div class="student-card">
+
+                            <div class="student-header">
+                                <div class="avatar">👤</div>
+
+                                <div>
+                                    <h3>{{ student.name }}</h3>
+                                    <p>SkillSync Student</p>
+                                </div>
+                            </div>
+
+                            <div class="detail-group">
+
+                                <h4>💻 Technical Skills</h4>
+
+                                {% if student.technical_skills %}
+
+                                    {% for skill in student.technical_skills.split(',') %}
+                                        {% if skill.strip() %}
+                                            <span class="tag">
+                                                {{ skill.strip() }}
+                                            </span>
+                                        {% endif %}
+                                    {% endfor %}
+
+                                {% else %}
+                                    <p>Not provided</p>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="detail-group">
+
+                                <h4>👥 Soft Skills</h4>
+
+                                <p>
+                                    {{ student.soft_skills or 'Not provided' }}
+                                </p>
+
+                            </div>
+
+                            <div class="detail-group">
+
+                                <h4>⭐ Current Skill Level</h4>
+
+                                <span class="level">
+                                    {{ student.current_level or 'Not provided' }}
+                                </span>
+
+                            </div>
+
+                            <div class="detail-group">
+
+                                <h4>💡 Interested in Learning</h4>
+
+                                <p>
+                                    {{ student.learning_interests or 'Not provided' }}
+                                </p>
+
+                            </div>
+
+                            <a href="{{ url_for('exchange') }}"
+                               class="connect-button">
+                                Connect with Student →
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-message">
+
+                    <div class="empty-icon">🔍</div>
+
+                    {% if search_skill %}
+
+                        <h3>No Matching Students Found</h3>
+
+                        <p>
+                            Try searching for another skill.
+                            More students may become available as they
+                            complete their Skill Analysis.
+                        </p>
+
+                    {% else %}
+
+                        <h3>No Student Profiles Available Yet</h3>
+
+                        <p>
+                            Other students need to register and complete
+                            their Skill Analysis before their profiles
+                            appear here.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <footer>
+            © 2026 SkillSync | Integrated Skill Analysis and Exchange Platform
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

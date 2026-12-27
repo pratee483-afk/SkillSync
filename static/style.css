@@ -1,0 +1,148 @@
+/* SkillSync - Main CSS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fc;
+    color: #252747;
+    line-height: 1.6;
+}
+
+/* Navigation */
+.navbar {
+    background: #171b46;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    margin-left: 22px;
+    font-weight: 500;
+}
+
+.navbar a:hover {
+    color: #a9b5ff;
+}
+
+/* Hero section */
+.hero {
+    min-height: 380px;
+    padding: 90px 30px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(120deg, #171b46, #6548b9);
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+/* Buttons */
+button, .btn {
+    background: #6548b9;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .btn:hover {
+    background: #49328f;
+}
+
+/* Main sections */
+section {
+    padding: 45px 30px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* Cards */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+    margin: 15px 0;
+}
+
+.card h2 {
+    color: #171b46;
+    margin-bottom: 12px;
+}
+
+/* Forms */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Footer */
+footer {
+    background: #171b46;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .navbar a {
+        margin: 5px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+}
+/* Notification number - all pages */
+.notification-badge {
+    color: #ff3333 !important;
+    background: transparent !important;
+    font-size: 15px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+.incoming-badge {
+    color: #ff3333;
+    background: transparent;
+    font-size: 15px;
+    font-weight: bold;
+    margin-left: 5px;
+    padding: 0;
+    border-radius: 0;
+}
